@@ -1,12 +1,12 @@
 {
   "sourceId": "stellasora-stellasorawiki-events",
   "url": "https://stellasora.miraheze.org/wiki/Main_Page",
-  "contentHash": "d879b5e34ec13512f170b69aeb2f78b1861e52b6478f65d7684372e77760e616",
+  "contentHash": "c8917173f365650ae47986ac71dfed22db6e3bad705854bd0abf4dc36ecbef24",
   "bytes": 99125,
   "etag": null,
-  "lastModified": "Tue, 01 Dec 2026 11:00:59 GMT",
-  "contentChangedAt": "2026-12-01T17:27:52.155Z",
-  "lastConfirmedAt": "2026-12-02T05:27:36.691Z",
+  "lastModified": "Wed, 02 Dec 2026 11:00:59 GMT",
+  "contentChangedAt": "2026-12-02T17:27:40.287Z",
+  "lastConfirmedAt": "2026-12-02T17:27:40.287Z",
   "eventCount": 2,
   "charset": "utf-8"
 }

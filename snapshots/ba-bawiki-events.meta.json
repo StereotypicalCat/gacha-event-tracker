@@ -1,12 +1,12 @@
 {
   "sourceId": "ba-bawiki-events",
   "url": "https://bluearchive.wiki/wiki/Events",
-  "contentHash": "741d8cf1b4246ddff1a767d6007af6e4c103972c84668060b0c790ac5255db2a",
-  "bytes": 670420,
+  "contentHash": "d9ba6c3d9715a84ce1083cf10afae37c5b138bf45aadc8e090bc5cf2ffdd7372",
+  "bytes": 668523,
   "etag": null,
-  "lastModified": "Thu, 26 Nov 2026 09:22:29 GMT",
-  "contentChangedAt": "2026-12-01T17:27:48.936Z",
-  "lastConfirmedAt": "2026-12-02T05:27:33.748Z",
+  "lastModified": "Fri, 27 Nov 2026 09:10:36 GMT",
+  "contentChangedAt": "2026-12-02T17:27:36.589Z",
+  "lastConfirmedAt": "2026-12-02T17:27:36.589Z",
   "eventCount": 1,
   "charset": "utf-8"
 }
