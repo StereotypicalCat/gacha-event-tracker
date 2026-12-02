@@ -1,12 +1,12 @@
 {
   "sourceId": "czn-game8-events",
   "url": "https://game8.co/games/Chaos-Zero-Nightmare/archives/559899",
-  "contentHash": "56292a50f46a9af1417282654f702209b7f9aa98dac3787b84fa31d5f1704eff",
-  "bytes": 423609,
-  "etag": "W/\"56292a50f46a9af1417282654f702209\"",
+  "contentHash": "7e4888984947325d6172a710de7dbbd60aec782d6ff23847fa3c3fbe9ee645ef",
+  "bytes": 423522,
+  "etag": "W/\"7e4888984947325d6172a710de7dbbd6\"",
   "lastModified": null,
-  "contentChangedAt": "2026-12-01T17:27:59.449Z",
-  "lastConfirmedAt": "2026-12-01T17:27:59.449Z",
+  "contentChangedAt": "2026-12-02T05:27:40.750Z",
+  "lastConfirmedAt": "2026-12-02T05:27:40.750Z",
   "eventCount": 5,
   "charset": "utf-8"
 }
