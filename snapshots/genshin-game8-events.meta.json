@@ -1,12 +1,12 @@
 {
   "sourceId": "genshin-game8-events",
   "url": "https://game8.co/games/Genshin-Impact/archives/301601",
-  "contentHash": "cb35f6f24603250b9e3b9dada5db1e6ec19749ff4e9c56b9ce9dc1a96b2480d4",
-  "bytes": 538917,
-  "etag": "W/\"cb35f6f24603250b9e3b9dada5db1e6e\"",
+  "contentHash": "74601fc4609c3573a0fef645f438f215f83899cbe32adf5ef780f0985c0575f1",
+  "bytes": 538961,
+  "etag": "W/\"74601fc4609c3573a0fef645f438f215\"",
   "lastModified": null,
-  "contentChangedAt": "2026-12-03T17:27:29.019Z",
-  "lastConfirmedAt": "2026-12-03T17:27:29.019Z",
+  "contentChangedAt": "2026-12-04T05:27:26.702Z",
+  "lastConfirmedAt": "2026-12-04T05:27:26.702Z",
   "eventCount": 8,
   "charset": "utf-8"
 }
