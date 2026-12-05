@@ -1,12 +1,12 @@
 {
   "sourceId": "gfl2-iopwiki-events",
   "url": "https://iopwiki.com/wiki/GFL2_Events",
-  "contentHash": "15a5967d0ee44e9decdc0169b9f4d92a563a666bb24e0e60d5b8258ca0b8c1c8",
+  "contentHash": "e7e377554618b56bdc4432da37946386bf383b5919234d1f33ee873166e80aed",
   "bytes": 301302,
   "etag": null,
-  "lastModified": "Fri, 04 Dec 2026 16:07:35 GMT",
-  "contentChangedAt": "2026-12-04T17:27:51.384Z",
-  "lastConfirmedAt": "2026-12-04T17:27:51.384Z",
+  "lastModified": "Sat, 05 Dec 2026 02:17:25 GMT",
+  "contentChangedAt": "2026-12-05T05:27:27.479Z",
+  "lastConfirmedAt": "2026-12-05T05:27:27.479Z",
   "eventCount": 4,
   "charset": "utf-8"
 }

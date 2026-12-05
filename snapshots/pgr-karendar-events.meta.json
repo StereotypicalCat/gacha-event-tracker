@@ -1,12 +1,12 @@
 {
   "sourceId": "pgr-karendar-events",
   "url": "https://karendar.com/",
-  "contentHash": "624cb5c3b54b065dc557ddb9d003fea1401a484ac0e25b7eaf33e0677477b5d1",
-  "bytes": 222225,
+  "contentHash": "75cc2af1421e3a2dd9ae5b63613c43bfd8eb8a558dfb88b5332d913556c65750",
+  "bytes": 224014,
   "etag": null,
   "lastModified": null,
-  "contentChangedAt": "2026-12-04T17:28:05.743Z",
-  "lastConfirmedAt": "2026-12-04T17:28:05.743Z",
-  "eventCount": 44,
+  "contentChangedAt": "2026-12-05T05:27:40.788Z",
+  "lastConfirmedAt": "2026-12-05T05:27:40.788Z",
+  "eventCount": 43,
   "charset": "utf-8"
 }
