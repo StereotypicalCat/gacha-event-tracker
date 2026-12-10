@@ -1,12 +1,12 @@
 {
   "sourceId": "p5x-game8-events",
   "url": "https://game8.co/games/Persona-5-Phantom-X/archives/532244",
-  "contentHash": "06e41d812597c75c924ddd0f4d9ba9a66fe3ff5c6d214d7791a3bba634d3129e",
-  "bytes": 459308,
-  "etag": "W/\"06e41d812597c75c924ddd0f4d9ba9a6\"",
+  "contentHash": "30266c434cb58a59ebecb7e12a7abadd35d42eac7580e98469314e7d993abe36",
+  "bytes": 459506,
+  "etag": "W/\"30266c434cb58a59ebecb7e12a7abadd\"",
   "lastModified": null,
-  "contentChangedAt": "2026-12-09T17:27:36.593Z",
-  "lastConfirmedAt": "2026-12-09T17:27:36.593Z",
+  "contentChangedAt": "2026-12-10T05:27:27.339Z",
+  "lastConfirmedAt": "2026-12-10T05:27:27.339Z",
   "eventCount": 3,
   "charset": "utf-8"
 }
