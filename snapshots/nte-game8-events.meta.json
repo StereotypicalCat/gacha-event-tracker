@@ -1,12 +1,12 @@
 {
   "sourceId": "nte-game8-events",
   "url": "https://game8.co/games/Neverness-to-Everness/archives/592073",
-  "contentHash": "5dde337596100ca247d2a5e68dfcafb657d3505b14e2ec95eecb2a47dc1d970e",
-  "bytes": 547188,
-  "etag": "W/\"5dde337596100ca247d2a5e68dfcafb6\"",
+  "contentHash": "a5eb8bfce2e19f6e98c553a2ce447093cfa10d62a6d7db143f73dd1612695e70",
+  "bytes": 547017,
+  "etag": "W/\"a5eb8bfce2e19f6e98c553a2ce447093\"",
   "lastModified": null,
-  "contentChangedAt": "2026-12-10T17:27:23.141Z",
-  "lastConfirmedAt": "2026-12-10T17:27:23.141Z",
+  "contentChangedAt": "2026-12-11T05:27:22.476Z",
+  "lastConfirmedAt": "2026-12-11T05:27:22.476Z",
   "eventCount": 15,
   "charset": "utf-8"
 }
