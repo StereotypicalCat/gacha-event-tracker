@@ -394,3 +394,34 @@ describe("near matches within one source", () => {
     expect(mergeEvents([[a], [b]]).events).toHaveLength(1);
   });
 });
+
+describe("fusing copies keeps what only the losing copy had", () => {
+  test("a Fandom row with no description takes Game8's blurb when they fuse", () => {
+    const fandom = event({
+      id: "zzz:lost-in-a-theatrical-dream:2026-12-02",
+      game: "zzz",
+      title: "Lost in a Theatrical Dream",
+      sourceId: "zzz-fandom-events",
+      confidence: 0.95,
+      summary: null,
+    });
+    const game8 = event({
+      id: "zzz:lost-in-the-theatrical-dream:2026-12-02",
+      game: "zzz",
+      title: "Lost in the Theatrical Dream",
+      sourceId: "zzz-game8-events",
+      confidence: 0.9,
+      summary: "Clear stages in the theater to earn Polychromes.",
+    });
+    const { events } = mergeEvents([[game8], [fandom]]);
+    expect(events).toHaveLength(1);
+    expect(events[0]!.sourceId).toBe("zzz-fandom-events");
+    expect(events[0]!.summary).toBe("Clear stages in the theater to earn Polychromes.");
+  });
+
+  test("the winner's own description is never replaced", () => {
+    const a = event({ sourceId: "a", confidence: 0.95, summary: "Winner's words." });
+    const b = event({ sourceId: "b", confidence: 0.9, summary: "Loser's words." });
+    expect(mergeEvents([[a], [b]]).events[0]!.summary).toBe("Winner's words.");
+  });
+});

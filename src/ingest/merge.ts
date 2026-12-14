@@ -148,7 +148,11 @@ function absorb(winner: GachaEvent, loser: GachaEvent): GachaEvent {
     ...(loser.id === winner.id ? [] : [loser.id]),
     ...(loser.mergedIds ?? []),
   ].filter((id, i, all) => id !== winner.id && all.indexOf(id) === i);
-  return { ...winner, ...(Object.keys(classification).length ? { classification } : {}), ...(ids.length ? { mergedIds: ids } : {}) };
+  // Fandom's event tables carry no description column (ZZZ, Genshin), and the
+  // copy that wins on confidence is often Fandom's; Game8's blurb for the same
+  // event used to be dropped with the losing row. Never replaces the winner's own.
+  const summary = winner.summary ?? loser.summary;
+  return { ...winner, summary, ...(Object.keys(classification).length ? { classification } : {}), ...(ids.length ? { mergedIds: ids } : {}) };
 }
 
 function isSameEvent(
