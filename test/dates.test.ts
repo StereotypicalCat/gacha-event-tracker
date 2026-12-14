@@ -75,10 +75,14 @@ describe("parseMonthDayRange", () => {
     expect(r?.end.iso).toBe("2027-01-04T00:00:00.000Z");
   });
 
-  test("handles en dash and abbreviated months", () => {
+  test("handles en dash, 'to', and abbreviated months", () => {
     const r = parseMonthDayRange("Apr. 29 – May 13, 2026");
     expect(r?.start.iso).toBe("2026-04-29T00:00:00.000Z");
     expect(r?.end.iso).toBe("2026-05-13T00:00:00.000Z");
+    const word = parseMonthDayRange("December 2 to December 23, 2026");
+    expect(word?.start.iso).toBe("2026-12-02T00:00:00.000Z");
+    expect(word?.end.iso).toBe("2026-12-23T00:00:00.000Z");
+    expect(parseMonthDayRange("December 2 to December 23")).toBeNull();
   });
 
   test("returns null for a year-less range", () => {
@@ -111,10 +115,14 @@ describe("parseSlashDateTimeRange", () => {
 });
 
 describe("parseFullRange", () => {
-  test("reads a year from each side", () => {
+  test("reads a year from each side, separated by a dash or 'to'", () => {
     expect(parseFullRange("Aug. 14, 2026 - Aug. 24, 2026")).toEqual({
       start: { iso: "2026-08-14T00:00:00.000Z", precision: "day" },
       end: { iso: "2026-08-24T00:00:00.000Z", precision: "day" },
+    });
+    expect(parseFullRange("Dec. 2, 2026 to Dec. 23, 2026")).toEqual({
+      start: { iso: "2026-12-02T00:00:00.000Z", precision: "day" },
+      end: { iso: "2026-12-23T00:00:00.000Z", precision: "day" },
     });
   });
 

@@ -103,7 +103,7 @@ export function parseMonthDayRange(
   input: string,
 ): { start: ParsedInstant; end: ParsedInstant } | null {
   const m =
-    /([A-Za-z]+)\.?\s+(\d{1,2})\s*[-–—]\s*([A-Za-z]+)\.?\s+(\d{1,2}),\s*(\d{4})/.exec(
+    /([A-Za-z]+)\.?\s+(\d{1,2})\s*(?:[-–—]|\bto\b)\s*([A-Za-z]+)\.?\s+(\d{1,2}),\s*(\d{4})/i.exec(
       input,
     );
   if (!m) return null;
@@ -137,7 +137,7 @@ export function parseFullRange(
   input: string,
 ): { start: ParsedInstant; end: ParsedInstant } | null {
   const re =
-    /([A-Za-z]+)\.?\s+(\d{1,2}),\s*(\d{4})\s*[-–—]\s*([A-Za-z]+)\.?\s+(\d{1,2}),\s*(\d{4})/;
+    /([A-Za-z]+)\.?\s+(\d{1,2}),\s*(\d{4})\s*(?:[-–—]|\bto\b)\s*([A-Za-z]+)\.?\s+(\d{1,2}),\s*(\d{4})/i;
   const m = re.exec(input);
   if (!m) return null;
 

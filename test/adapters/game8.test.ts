@@ -82,6 +82,9 @@ const CASES: Array<{ adapter: Adapter; fixture: string; now?: string }> = [
   // Silver Palace Game8 events and banners (`Events | Details` and `Banner | Details`).
   { adapter: adapter("silverpalace-game8-events"), fixture: "fixtures/silverpalace/game8-events-2026-12-14", now: "2026-12-14T00:00:00.000Z" },
   { adapter: adapter("silverpalace-game8-banners"), fixture: "fixtures/silverpalace/game8-banners-2026-12-14", now: "2026-12-14T00:00:00.000Z" },
+  // Endfield's upgraded 2x2 dated image grid and CZN's per-character Duration rows.
+  { adapter: adapter("endfield-game8-events"), fixture: "fixtures/endfield/game8-events-2026-12-14", now: "2026-12-14T00:00:00.000Z" },
+  { adapter: adapter("czn-game8-events"), fixture: "fixtures/czn/game8-events-2026-12-14", now: "2026-12-14T00:00:00.000Z" },
 ];
 
 async function runAdapter(adapter: Adapter, fixture: string, now: string = NOW) {
@@ -2148,5 +2151,109 @@ describe("Silver Palace (game8 Details-column events and banners)", () => {
     const merged = parseGame("silverpalace", docs, spNow);
     expect(merged.events).toHaveLength(17);
     expect(merged.conflicts).toHaveLength(0);
+  });
+});
+
+describe("Game8 additional sub-shapes (Aptitude Showcase, per-character Duration, dated image grid)", () => {
+  test("reads an inline single-cell Duration row under an h3 event heading (HSR Aptitude Showcase)", () => {
+    const html = `
+      <h2 class="a-header--2">Honkai: Star Rail Recurring Events</h2>
+      <h3 class="a-header--3">4.7 Phase 2 Aptitude Showcase</h3>
+      <table class="a-table">
+        <tr><th colspan="2">Version 4.7 Phase 2 Aptitude Showcase</th></tr>
+        <tr><td colspan="2"><img alt="x"><hr class="a-table__line"><b class="a-bold">Duration:</b> December 02, 2026 - December 22, 2026</td></tr>
+        <tr><th>Character</th><th>Rewards</th></tr>
+        <tr><td>Nihilux - Aha</td><td>Stellar Jade x20</td></tr>
+      </table>`;
+    const events = game8Parser.parse(html, {
+      game: "hsr",
+      sourceId: "hsr-game8-events",
+      sourceUrl: "https://game8.co/games/Honkai-Star-Rail/archives/408749",
+      now: "2026-12-14T00:00:00.000Z",
+    });
+    expect(events).toHaveLength(1);
+    expect(events[0]?.title).toBe("4.7 Phase 2 Aptitude Showcase");
+    expect(events[0]?.type).toBe("challenge");
+    expect(events[0]?.startsAt).toBe("2026-12-02T00:00:00.000Z");
+    expect(events[0]?.endsAt).toBe("2026-12-22T00:00:00.000Z");
+  });
+
+  test("reads multiple <Subject> Duration rows in one detail table (CZN Virtual Tactical Simulation)", () => {
+    const html = `
+      <h2 class="a-header--2">Current Events</h2>
+      <h3 class="a-header--3">Virtual Tactical Simulation - Blazebell</h3>
+      <table class="a-table">
+        <tr><th>Dahlia Duration</th><td>December 2 to December 23, 2026</td></tr>
+        <tr><th>Rita Duration</th><td>November 24 to December 15, 2026</td></tr>
+        <tr><th>Rewards</th><td>Crystals, Memory Fragment and Character Growth Materials</td></tr>
+      </table>
+      <p class="a-paragraph">Virtual Tactical Simulation for combatants Dahlia and Rita are currently available to try out.</p>`;
+    const events = game8Parser.parse(html, {
+      game: "czn",
+      sourceId: "czn-game8-events",
+      sourceUrl: "https://game8.co/games/Chaos-Zero-Nightmare/archives/559899",
+      now: "2026-12-14T00:00:00.000Z",
+    });
+    expect(events.map((e) => [e.id, e.title, e.startsAt, e.endsAt])).toEqual([
+      [
+        "czn:virtual-tactical-simulation-rita:2026-11-24",
+        "Virtual Tactical Simulation - Rita",
+        "2026-11-24T00:00:00.000Z",
+        "2026-12-15T00:00:00.000Z",
+      ],
+      [
+        "czn:virtual-tactical-simulation-dahlia:2026-12-02",
+        "Virtual Tactical Simulation - Dahlia",
+        "2026-12-02T00:00:00.000Z",
+        "2026-12-23T00:00:00.000Z",
+      ],
+    ]);
+    expect(events[0]?.summary).toContain("Virtual Tactical Simulation for combatants Dahlia and Rita");
+  });
+
+  test("reads headerless multi-column image-grid cells when they carry full 4-digit-year ranges while skipping year-less cells", () => {
+    const html = `
+      <h2 class="a-header--2">Arknights Endfield Current Events</h2>
+      <h3 class="a-header--3">Endfield 1.7 Events Schedule</h3>
+      <table class="a-table">
+        <tr>
+          <td><img alt="a"><hr><a href="/games/Arknights-Endfield/archives/640187">Caps! Shrooms! FUNGI!</a><br>(Version 1.7)<br>11/25/2026 - 12/23/2026</td>
+          <td><img alt="b"><hr><a href="/games/Arknights-Endfield/archives/576094">Roaming Wilderpaw Sign-In</a><br>(Version 1.7)<br>11/25/2026 - 12/23/2026</td>
+        </tr>
+        <tr>
+          <td><img alt="c"><hr><a href="/games/Arknights-Endfield/archives/577042">Combat Drills</a><br>(Version 1.7)<br>11/25/2026 - 12/23/2026</td>
+          <td><img alt="d"><hr><a href="/games/Arknights-Endfield/archives/610855">Echoes of War</a><br>(Version 1.4)<br>07/16</td>
+        </tr>
+      </table>`;
+    const events = game8Parser.parse(html, {
+      game: "endfield",
+      sourceId: "endfield-game8-events",
+      sourceUrl: "https://game8.co/games/Arknights-Endfield/archives/582468",
+      now: "2026-12-14T00:00:00.000Z",
+    });
+    expect(events.map((e) => [e.title, e.type, e.startsAt, e.endsAt])).toEqual([
+      ["Caps! Shrooms! FUNGI!", "other", "2026-11-25T00:00:00.000Z", "2026-12-23T00:00:00.000Z"],
+      ["Combat Drills", "challenge", "2026-11-25T00:00:00.000Z", "2026-12-23T00:00:00.000Z"],
+      ["Roaming Wilderpaw Sign-In", "login", "2026-11-25T00:00:00.000Z", "2026-12-23T00:00:00.000Z"],
+    ]);
+  });
+
+  test("Endfield's dated Game8 image grid adds Combat Drills and pairs Roaming Wilderpaw Sign-In with wiki.gg", async () => {
+    const docs = new Map([
+      [
+        "endfield-game8-events",
+        await Bun.file("fixtures/endfield/game8-events-2026-12-14.html").text(),
+      ],
+      [
+        "endfield-wikigg-events",
+        await Bun.file("snapshots/endfield-wikigg-events.html").text(),
+      ],
+    ]);
+    const merged = parseGame("endfield", docs, "2026-12-14T12:00:00.000Z");
+    const titles = merged.events.map((e) => e.title);
+    expect(titles).toContain("Combat Drills");
+    // Paired via titleExtends rather than duplicated; wiki.gg wins on priority/confidence.
+    expect(titles).toContain("Roaming Wilderpaw");
+    expect(titles).not.toContain("Roaming Wilderpaw Sign-In");
   });
 });

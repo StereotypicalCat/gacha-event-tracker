@@ -105,6 +105,27 @@
     "updatedAt": "2026-08-14T00:00:00.000Z"
   },
   {
+    "id": "hsr:4-4-phase-2-aptitude-showcase:2026-08-05",
+    "game": "hsr",
+    "title": "4.4 Phase 2 Aptitude Showcase",
+    "type": "challenge",
+    "summary": null,
+    "startsAt": "2026-08-05T00:00:00.000Z",
+    "startPrecision": "day",
+    "endsAt": "2026-08-25T00:00:00.000Z",
+    "endPrecision": "day",
+    "regionScoped": false,
+    "regionEnds": null,
+    "sourceUrl": "https://game8.co/games/Honkai-Star-Rail/archives/408749",
+    "sourceId": "hsr-game8-events",
+    "status": "published",
+    "confidence": 0.85,
+    "extractionMethod": "parser",
+    "version": 1,
+    "firstSeenAt": "2026-08-14T00:00:00.000Z",
+    "updatedAt": "2026-08-14T00:00:00.000Z"
+  },
+  {
     "id": "hsr:4-4-garden-of-plenty:2026-08-14",
     "game": "hsr",
     "title": "4.4 Garden of Plenty",

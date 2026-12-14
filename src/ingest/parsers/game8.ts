@@ -93,6 +93,12 @@ const END_LABEL = /^(event|test run|banner)?\s*end(\s+date)?$/i;
 /** Label/value rows carrying a whole range in one cell. */
 const RANGE_LABEL =
   /^(availability period|event period|(event )?duration|period|dates)$/i;
+const SUBJECT_DURATION_LABEL =
+  /^(.+?)\s+(?:duration|availability(?:\s+period)?)$/i;
+const INLINE_RANGE_CELL =
+  /^(?:availability(?: period)?|event period|(?:event )?duration|period|dates)\s*[:：]\s*(.+)$/i;
+const GRID_CELL_RANGE =
+  /^(.+?)\s*(?:\(\s*Version\s+[\d.]+\s*\)\s*)?(\d{1,2}\/\d{1,2}\/\d{4}\s*[-–—]\s*\d{1,2}\/\d{1,2}\/\d{4}|[A-Za-z]+\.?\s+\d{1,2}(?:,\s*\d{4})?\s*(?:[-–—]|\bto\b)\s*[A-Za-z]+\.?\s+\d{1,2},\s*\d{4})\s*$/i;
 
 /** Column-table header matchers. */
 const COL_TITLE = /^(.*\b)?(events?|banners?)$/i;
@@ -179,20 +185,38 @@ export function parseGame8EventsPage(
       continue;
     }
 
-    if (currentTitle === null) continue;
-    const dates = readLabelledDates(node.pairs);
-    if (dates === null) continue;
+    const fromGrid = readImageGridTable(node.headers, node.rows);
+    if (fromGrid.length > 0) {
+      candidates.push(...fromGrid);
+      continue;
+    }
 
-    candidates.push({
-      title: currentTitle,
-      // Detail tables carry no description column, but the page follows them
-      // with a sentence of prose. That sentence is the event blurb.
-      summary: summaryAfter(nodes, i),
-      ...dates,
-    });
-    // One dated table per heading; ignore follow-on reward tables until the
-    // next heading.
-    currentTitle = null;
+    if (currentTitle === null) continue;
+    const dates =
+      readLabelledDates(node.pairs) ?? readInlineLabelledDates(node.rows);
+    if (dates !== null) {
+      candidates.push({
+        title: currentTitle,
+        // Detail tables carry no description column, but the page follows them
+        // with a sentence of prose. That sentence is the event blurb.
+        summary: summaryAfter(nodes, i),
+        ...dates,
+      });
+      // One dated table per heading; ignore follow-on reward tables until the
+      // next heading.
+      currentTitle = null;
+      continue;
+    }
+
+    const subjectEvents = readSubjectDurationRows(
+      node.pairs,
+      currentTitle,
+      summaryAfter(nodes, i),
+    );
+    if (subjectEvents.length > 0) {
+      candidates.push(...subjectEvents);
+      currentTitle = null;
+    }
   }
 
   return dedupe(
@@ -239,6 +263,81 @@ function readLabelledDates(
   }
 
   return start === null ? null : { start, end };
+}
+
+/**
+ * Single-cell `Duration: <range>` row inside a detail/showcase table (e.g. HSR's
+ * `Aptitude Showcase`, where a spanning `<td colspan="2">` holds an image, `<hr>`,
+ * and `Duration: December 02, 2026 - December 22, 2026`).
+ */
+function readInlineLabelledDates(
+  rows: string[][],
+): { start: ParsedInstant; end: ParsedInstant | null } | null {
+  for (const row of rows) {
+    if (row.length !== 1) continue;
+    const m = INLINE_RANGE_CELL.exec(row[0] ?? "");
+    if (!m?.[1]) continue;
+    const range = parseRange(m[1]);
+    if (range !== null) return range;
+  }
+  return null;
+}
+
+/**
+ * Multiple `<Subject> Duration` rows sharing one detail table under an event
+ * heading (e.g. CZN's `Virtual Tactical Simulation`, with `Dahlia Duration` and
+ * `Rita Duration` rows).
+ */
+function readSubjectDurationRows(
+  pairs: Array<{ label: string; value: string }>,
+  headingTitle: string,
+  summary: string | null,
+): Candidate[] {
+  const split = /^(.+?)\s+[-–—]\s+[^-–—]+$/.exec(headingTitle);
+  const baseTitle =
+    split?.[1] && !/^(?:version|phase|part)\b/i.test(split[1].trim())
+      ? split[1].trim()
+      : headingTitle;
+  const out: Candidate[] = [];
+  for (const { label, value } of pairs) {
+    if (RANGE_LABEL.test(label)) continue;
+    const m = SUBJECT_DURATION_LABEL.exec(label.trim());
+    if (!m?.[1]) continue;
+    const subject = m[1].trim();
+    const range = parseRange(value);
+    if (range === null) continue;
+    out.push({
+      title: `${baseTitle} - ${subject}`,
+      summary,
+      start: range.start,
+      end: range.end,
+    });
+  }
+  return out;
+}
+
+/**
+ * Headerless multi-column image-grid schedules whose cells state a full
+ * four-digit-year date range (`Title (Version 1.7) 11/25/2026 - 12/23/2026` on
+ * Endfield). Cells with bare `MM/DD` and no year remain skipped.
+ */
+function readImageGridTable(
+  headers: string[],
+  rows: string[][],
+): Candidate[] {
+  if (headers.length > 0) return [];
+  const out: Candidate[] = [];
+  for (const row of rows) {
+    for (const rawCell of row) {
+      const m = GRID_CELL_RANGE.exec(rawCell.trim());
+      if (!m?.[1] || !m[2]) continue;
+      const title = m[1].trim();
+      const range = parseRange(m[2]);
+      if (!title || range === null || range.end === null) continue;
+      out.push({ title, summary: null, start: range.start, end: range.end });
+    }
+  }
+  return out;
 }
 
 /** Shape 2: one row per event, with a title column and a range column. */
@@ -469,7 +568,7 @@ const DATED_YEAR = String.raw`(?:\d{1,2}/\d{1,2}/\d{2,4}|[A-Za-z]+\.?\s+\d{1,2},
 const RANGE_PREFIX = new RegExp(
   String.raw`^\s*` +
     ONE_DATE +
-    String.raw`(?:\s*[-\u2013\u2014]\s*(?:` +
+    String.raw`(?:\s*(?:[-\u2013\u2014]|\bto\b)\s*(?:` +
     ONE_DATE +
     String.raw`|permanent|tba|tbd|ongoing|end of [\d.]+)|\s+` +
     DATED_YEAR +
@@ -541,7 +640,11 @@ export function inferType(title: string): EventType {
     return "banner";
   }
   if (/\b(login|log-in|sign[- ]in|check-in|daily bonus)\b/.test(t)) return "login";
-  if (/\b(challenge|trial|onslaught|abyss|tower|test runs?|clash|combat)\b/.test(t))
+  if (
+    /\b(challenge|trial|onslaught|abyss|tower|test runs?|aptitude showcase|clash|combat)\b/.test(
+      t,
+    )
+  )
     return "challenge";
   if (/\b(shop|exchange|store)\b/.test(t)) return "shop";
   if (/\bmaintenance\b/.test(t)) return "maintenance";
