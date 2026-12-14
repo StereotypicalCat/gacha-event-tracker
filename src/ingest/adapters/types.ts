@@ -15,6 +15,13 @@ export interface ParseContext {
    * whether a row is still live: the parser never writes one onto a row.
    */
   articleEnds?: ReadonlyMap<string, StatedEnd>;
+  /**
+   * The source's rows print `Month D - Month D` with no year anywhere, and the
+   * owner has allowed dating them to the year nearest `now`
+   * (`parseYearlessMonthDayRange`). Set from `SourceSpec.yearlessNear`; absent
+   * everywhere else, where a year-less range stays undatable.
+   */
+  yearlessNear?: boolean;
 }
 
 /**

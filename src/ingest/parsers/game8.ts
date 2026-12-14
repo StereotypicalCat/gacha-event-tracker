@@ -8,6 +8,7 @@ import {
   parseFullRange,
   parseLabelledStartEnd,
   parseMonthDayRange,
+  parseYearlessMonthDayRange,
   parseMonthDayYear,
   parseOpenRange,
   parseShortSlashRange,
@@ -61,6 +62,9 @@ const INCLUDED_SECTIONS = [
   // unrecognised heading is read as an event name, which would put the section
   // title where the first event's should be.
   /events summary/i,
+  // Where Winds Meet schedules a season beside its events (`Ongoing Season:
+  // Ever Aflame`), dated like them in a `Season | Details` table.
+  /ongoing season/i,
 ];
 
 /**
@@ -79,6 +83,10 @@ const EXCLUDED_SECTIONS = [
   // ones directly above them.
   /previous banners/i,
   /past banners/i,
+  // Where Winds Meet's back-catalogue: its h2 is `Previous Seasons and Events`,
+  // which `previous events` does not match.
+  /previous seasons/i,
+  /past seasons/i,
 ];
 
 /**
@@ -101,7 +109,7 @@ const GRID_CELL_RANGE =
   /^(.+?)\s*(?:\(\s*Version\s+[\d.]+\s*\)\s*)?(\d{1,2}\/\d{1,2}\/\d{4}\s*[-–—]\s*\d{1,2}\/\d{1,2}\/\d{4}|[A-Za-z]+\.?\s+\d{1,2}(?:,\s*\d{4})?\s*(?:[-–—]|\bto\b)\s*[A-Za-z]+\.?\s+\d{1,2},\s*\d{4})\s*$/i;
 
 /** Column-table header matchers. */
-const COL_TITLE = /^(.*\b)?(events?|banners?)$/i;
+const COL_TITLE = /^(.*\b)?(events?|banners?|seasons?)$/i;
 const COL_RANGE =
   /^(event |all )?(duration|dates?|event date|period|availability(?: period)?(?: \(utc\))?|schedule)( ?& ?summary| and summary)?$/i;
 const COL_START = /^start$/i;
@@ -179,7 +187,7 @@ export function parseGame8EventsPage(
       continue;
     }
 
-    const fromDetails = readDetailsTable(node.rows);
+    const fromDetails = readDetailsTable(node.rows, ctx);
     if (fromDetails.length > 0) {
       candidates.push(...fromDetails);
       continue;
@@ -415,7 +423,7 @@ function columnLayout(header: string[] | undefined): ColumnLayout | null {
 
 const DETAILS_COL = /^(event )?details$/i;
 const DETAILS_DATE =
-  /\b(?:Availability|Date Start)\s*:\s*([\s\S]*?)(?=\b(?:Requirements|Rewards|Event Type|(?:5-Star\s+)?Characters?|(?:5-Star\s+)?Motives?)\s*:|$)/i;
+  /\b(?:Availability|Date Start|(?:Event|Season) Duration)\s*:\s*([\s\S]*?)(?=\b(?:Requirements|Rewards|Event Type|(?:5-Star\s+)?Characters?|(?:5-Star\s+)?Motives?)\s*:|$)/i;
 const DETAILS_PERMANENT_TYPE =
   /\bEvent Type\s*:\s*Permanent\s+(?:Gameplay|Events?)\b/i;
 const DETAILS_EVENT_TYPE =
@@ -428,12 +436,16 @@ const DETAILS_FEATURED =
  * structured fields (`Availability:`, `Date Start:`, `Event Type:`, featured
  * `Characters:` / `Motives:`, and trailing prose) share the `Details` cell.
  */
-function readDetailsTable(rows: string[][]): Candidate[] {
-  const fromFirst = readDetailsUnder(rows, 0);
-  return fromFirst.length > 0 ? fromFirst : readDetailsUnder(rows, 1);
+function readDetailsTable(rows: string[][], ctx: ParseContext): Candidate[] {
+  const fromFirst = readDetailsUnder(rows, 0, ctx);
+  return fromFirst.length > 0 ? fromFirst : readDetailsUnder(rows, 1, ctx);
 }
 
-function readDetailsUnder(rows: string[][], headerIdx: number): Candidate[] {
+function readDetailsUnder(
+  rows: string[][],
+  headerIdx: number,
+  ctx: ParseContext,
+): Candidate[] {
   if (rows.length < headerIdx + 2) return [];
   const header = rows[headerIdx];
   if (header === undefined) return [];
@@ -458,7 +470,13 @@ function readDetailsUnder(rows: string[][], headerIdx: number): Candidate[] {
 
     const dateSlice = DETAILS_DATE.exec(details)?.[1]?.trim();
     if (!dateSlice) continue;
-    const range = parseRange(dateSlice);
+    // A year-less range is dated only where the source opted in (owner,
+    // 2026-12-14: Where Winds Meet), and only after every dated shape failed.
+    const range =
+      parseRange(dateSlice) ??
+      (ctx.yearlessNear === true
+        ? parseYearlessMonthDayRange(dateSlice, ctx.now)
+        : null);
     if (range === null) continue;
 
     let type: EventType | undefined;
@@ -477,6 +495,10 @@ function readDetailsUnder(rows: string[][], headerIdx: number): Candidate[] {
       const prose = typeMatch?.[2]?.trim() ?? "";
       if (prose.length > 0 && !isRequirementOnly(prose)) {
         summary = prose.slice(0, 500);
+      } else if (typeMatch === null) {
+        // No `Event Type:` label: the blurb, if any, follows the dates
+        // (Where Winds Meet's `Event Duration: … <hr> Log in for 7 days …`).
+        summary = proseAfterDates(dateSlice)?.slice(0, 500) ?? null;
       }
       const inferred = inferType(title);
       if (inferred !== "other") {
@@ -608,7 +630,11 @@ function proseAfterDates(cell: string): string | null {
   // which is why no end was taken). Showing the leftover as the blurb would
   // present a date the parser deliberately refused to trust as if it were
   // information about the event.
-  if (/^(?:\d{1,2}[/.]|[A-Za-z]+\.?\s+\d)/.test(rest)) return null;
+  // A month name, not any word: "Season 5 accompanied…" is a description.
+  if (
+    /^(?:\d{1,2}[/.]|(?:jan|feb|mar|apr|may|jun|jul|aug|sep|oct|nov|dec)[a-z]*\.?\s+\d)/i.test(rest)
+  )
+    return null;
   return isRequirementOnly(rest) ? null : rest;
 }
 

@@ -19,6 +19,12 @@ interface SourceSpec {
   priority?: number;
   minIntervalMs?: number;
   lapsed?: Lapsed;
+  /**
+   * The page's live rows print `Month D - Month D` with no year; date them to
+   * the year nearest the build (`parseYearlessMonthDayRange`). Owner-granted
+   * per source — see docs/INGESTION.md § the year-inference exception.
+   */
+  yearlessNear?: true;
 }
 
 const SOURCES: SourceSpec[] = [
@@ -425,7 +431,8 @@ function toAdapter(spec: SourceSpec): Adapter {
       //
       // `sanitizeEvents` logs to console.warn by default, so a repaired or
       // dropped event is never silent (AGENTS.md § Silent drops).
-      const sanitized = sanitizeEvents(parser.parse(html, ctx), {
+      const parseCtx = spec.yearlessNear ? { ...ctx, yearlessNear: true } : ctx;
+      const sanitized = sanitizeEvents(parser.parse(html, parseCtx), {
         sourceId: ctx.sourceId,
         fallbackUrl: ctx.sourceUrl,
       }).events;

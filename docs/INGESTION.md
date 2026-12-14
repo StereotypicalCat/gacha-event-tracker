@@ -188,6 +188,16 @@ the source went from one event to zero and the run reported a shape change. What
 infer a missing year: Game8's summary rows write `08/12 - 08/24`, and this being the last reader tried
 means a year guessed here becomes a confidently dated event with nothing left to catch it.
 
+**The one exception is opt-in per source, and lives outside that ladder.** Where Winds Meet's Game8
+page prints its ongoing rows as `Event Duration: December 18 - January 1` and never a year, so under
+the rule above the game could not be covered at all. The owner allowed it on 2026-12-14:
+`SourceSpec.yearlessNear` sets `ctx.yearlessNear`, and only then does `game8.ts`'s Details reader try
+`parseYearlessMonthDayRange` after every dated shape has failed. It reads only the bare
+`Month D - Month D` shape, crosses New Year when the end month is earlier, picks the year (last, this
+or next) whose range lies nearest `ctx.now`, and refuses a span over 120 days. A stated year anywhere
+in the range is left to the ordinary readers. No other source sets the flag, and the 2026-12-14 build gave
+every other source the same events, counts and summaries with the reader in place.
+
 The open-end vocabulary is listed in two places that must agree — `parseOpenRange` decides whether the
 row is datable, and `RANGE_PREFIX` in `game8.ts` strips the range off the cell to recover the blurb. A
 word the first knows and the second does not still yields the event, with the leftover end tacked onto
@@ -262,7 +272,7 @@ produced it.
 |---|---|
 | JSON API, or an HTML table with consistent headers | Good — write the adapter |
 | Label/value or column tables with full dates including a year | Good — an existing parser may already handle it |
-| Dates without a year, or no end date at all | **Unsupportable** — yields nothing rather than guessing |
+| Dates without a year, or no end date at all | **Unsupportable** — yields nothing rather than guessing. One owner-granted exception: a source with `yearlessNear` (Where Winds Meet's Game8 page, 2026-12-14) dates a bare `Month D - Month D` to the year nearest the page, spans up to 120 days |
 | Free-form prose with no table structure | Find a different source |
 | One wiki, two servers' schedules | **Read which one before writing anything.** Three sources here publish both: `akwiki` in a CN column, `bawiki` in a JP tab, `fategrandorder.fandom.com` on a whole separate page that says so in its first sentence. Every one of them parses cleanly and every one of them is months wrong for our readers |
 | A clean table whose newest row is months old | **Not a source, an archive.** Check the *latest* date before writing anything: `bluearchive.fandom.com` parses perfectly and yields zero live events, which shows up as an empty lane and a permanently rejected snapshot rather than as an error |

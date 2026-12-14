@@ -127,6 +127,60 @@ export function parseMonthDayRange(
 }
 
 /**
+ * "December 18 - January 1" — a range stating **no year at all** — dated to the
+ * year that puts it nearest `nearIso`.
+ *
+ * An exception to the rule above, granted by the owner on 2026-12-14 for one
+ * source (Where Winds Meet's Game8 page, whose ongoing rows never print a year)
+ * and reached only through a source's `yearlessNear` opt-in, never from
+ * `parseRange`'s general ladder. It stays narrow so a wrong year cannot hide:
+ *
+ * - Only the bare `Month D - Month D` shape; a stated year anywhere is another
+ *   reader's job, and this returns null.
+ * - An end month earlier than the start's crosses New Year.
+ * - Of last year, this year and next, the year whose range lies nearest the
+ *   page's date wins (zero when it contains it): a page listing what is on now
+ *   lists things near now.
+ * - A span over `maxSpanDays` is refused rather than guessed.
+ */
+export function parseYearlessMonthDayRange(
+  input: string,
+  nearIso: string,
+  maxSpanDays = 120,
+): { start: ParsedInstant; end: ParsedInstant } | null {
+  const m =
+    /^\s*([A-Za-z]+)\.?\s+(\d{1,2})\s*(?:[-–—]|\bto\b)\s*([A-Za-z]+)\.?\s+(\d{1,2})\b(?!\s*,?\s*\d{4})/i.exec(
+      input,
+    );
+  if (!m) return null;
+  const startMonth = monthNumber(m[1] ?? "");
+  const endMonth = monthNumber(m[3] ?? "");
+  if (startMonth === null || endMonth === null) return null;
+  const startDay = Number(m[2]);
+  const endDay = Number(m[4]);
+  const near = Date.parse(nearIso);
+  const anchorYear = new Date(near).getUTCFullYear();
+  const crosses = endMonth < startMonth || (endMonth === startMonth && endDay < startDay);
+
+  let best: { start: string; end: string; distance: number } | null = null;
+  for (const year of [anchorYear - 1, anchorYear, anchorYear + 1]) {
+    const start = iso(year, startMonth, startDay);
+    const end = iso(crosses ? year + 1 : year, endMonth, endDay);
+    if (start === null || end === null) continue;
+    const s = Date.parse(start);
+    const e = Date.parse(end);
+    if (e <= s || e - s > maxSpanDays * 86_400_000) continue;
+    const distance = near < s ? s - near : near > e ? near - e : 0;
+    if (best === null || distance < best.distance) best = { start, end, distance };
+  }
+  if (best === null) return null;
+  return {
+    start: { iso: best.start, precision: "day" },
+    end: { iso: best.end, precision: "day" },
+  };
+}
+
+/**
  * "Aug. 14, 2026 - Aug. 24, 2026" → both instants.
  *
  * Distinct from parseMonthDayRange, where the single stated year belongs to the
