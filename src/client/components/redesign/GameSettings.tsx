@@ -32,6 +32,7 @@ import { VERSIONS, versionWindow } from "../../../shared/versions.ts";
 import { cadenceOf } from "../../../shared/period.ts";
 import { sourceGameFor } from "../../../shared/classification.ts";
 import { passFamiliesForGame } from "../../state/reader/contentRouting.ts";
+import { humanSourceUrl, sourceRole } from "../../state/sourceLabels.ts";
 export type ActionHandler = (action: ReaderAction) => Promise<SaveResult>;
 export const GAME_TABS = ["setup", "codes", "about"] as const;
 export type GameTab = (typeof GAME_TABS)[number];
@@ -227,16 +228,10 @@ export function GameSettings({
                   .filter((s) => s.game === sourceGameFor(selected))
                   .map((src) => (
                     <p className="game-source" key={src.sourceId}>
-                      <a href={src.url} target="_blank" rel="noreferrer">
+                      <a href={humanSourceUrl(src.url)} target="_blank" rel="noreferrer">
                         {hostOf(src.url)}
                       </a>
-                      <small>
-                        {/banner/i.test(src.sourceId)
-                          ? "Banner schedule"
-                          : /pass|version|nameless|fund/i.test(src.sourceId)
-                            ? "Battle pass schedule"
-                            : "Event schedule"}
-                      </small>
+                      <small>{sourceRole(src.sourceId)}</small>
                     </p>
                   ))}
                 <p className="muted-copy">

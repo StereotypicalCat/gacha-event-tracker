@@ -1,4 +1,7 @@
 import { useState } from "react";
+import { humanSourceUrl, siteFor } from "../state/sourceLabels.ts";
+
+export { siteFor };
 import { useGameMeta } from "../state/gameMeta.tsx";
 import type { RefreshOutcome } from "../api.ts";
 import type { LaneId } from "../../shared/custom.ts";
@@ -123,21 +126,6 @@ function KofiMark() {
       <path d="M4.4 5.6c.5-.5 1.2-.4 1.6 0 .4-.4 1.1-.5 1.6 0 .5.5.4 1.2 0 1.7L6 8.9 4.4 7.3c-.4-.5-.5-1.2 0-1.7Z" />
     </svg>
   );
-}
-
-/** Display name and homepage for a source host. */
-const SITES: Record<string, { name: string; url: string }> = {
-  "game8.co": { name: "Game8", url: "https://game8.co" },
-  "endfield.wiki.gg": { name: "wiki.gg", url: "https://wiki.gg" },
-};
-
-export function siteFor(url: string): { name: string; url: string } {
-  try {
-    const host = new URL(url).host;
-    return SITES[host] ?? { name: host, url: `https://${host}` };
-  } catch {
-    return { name: url, url };
-  }
 }
 
 function formatStaleAge(s: StaleGame, now: number): string {
@@ -375,7 +363,7 @@ export function Colophon({
                         <span className="text-muted">{gameMeta(g.game).name}</span>
                         {" — "}
                         <a
-                          href={src.url}
+                          href={humanSourceUrl(src.url)}
                           target="_blank"
                           rel="noreferrer noopener"
                           className={LINK}

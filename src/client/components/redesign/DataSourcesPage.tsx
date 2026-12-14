@@ -6,6 +6,11 @@ import { formatInZone } from "../../state/displayTime.ts";
 import { useGameMeta } from "../../state/gameMeta.tsx";
 import type { RefreshOutcome } from "../../api.ts";
 import { siteFor } from "../Colophon.tsx";
+import {
+  humanSourceUrl,
+  sourceCountLine,
+  sourceLabel,
+} from "../../state/sourceLabels.ts";
 
 /** The Round 6 B “Data & sources” pane: when data was refreshed, and each source's state. */
 export function DataSourcesPage({
@@ -159,9 +164,12 @@ export function DataSourcesPage({
                 const reason = sourceReason(s, now);
                 return (
                   <div className="source-entry" key={s.sourceId}>
-                    {sources.filter((x) => x.game === game).length > 1 && (
-                      <p className="source-name">{siteFor(s.url).name}</p>
-                    )}
+                    <p className="source-name">
+                      {sources.filter((x) => x.game === game).length > 1
+                        ? sourceLabel(s)
+                        : siteFor(s.url).name}
+                    </p>
+                    <p>{sourceCountLine(s)}</p>
                     <p>Last successful check: {when(checked, "Never")}</p>
                     <p>
                       Source content last changed:{" "}
@@ -173,7 +181,7 @@ export function DataSourcesPage({
                     <p className={`reason${reason.current ? " current" : ""}`}>
                       {reason.text}
                     </p>
-                    <a href={s.url} target="_blank" rel="noreferrer">
+                    <a href={humanSourceUrl(s.url)} target="_blank" rel="noreferrer">
                       Check source page
                     </a>
                   </div>
@@ -196,6 +204,14 @@ export function sourceReason(
   if (s.lastSuccessAt === null && s.lastConfirmedAt === null)
     return {
       text: "No successful source fetch has been recorded. A bundled sample schedule is being held.",
+      current: false,
+    };
+  // A page the site has stopped updating can still change bytes on every
+  // fetch (Game8's ad shell), so "recent" is not to be trusted when every row
+  // it lists has already ended.
+  if (s.eventCount === 0 && !s.statesNoEvents && (s.parsedCount ?? 0) > 0)
+    return {
+      text: "Source check succeeded, but every event it lists has ended. The site has not added the new schedule yet.",
       current: false,
     };
   if (recent(s.lastSuccessAt) && recent(s.contentChangedAt ?? s.lastSuccessAt))

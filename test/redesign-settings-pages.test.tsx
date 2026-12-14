@@ -101,3 +101,30 @@ test("Data & sources offers the standard-banner pulls choice beside the other li
     html.indexOf('class="source-row"'),
   );
 });
+
+test("Data & sources tells same-site sources apart and links the readable page", () => {
+  const html = render(
+    <DataSourcesPage
+      sources={[
+        source({ sourceId: "zzz-game8-events", game: "zzz", url: "https://game8.co/x", eventCount: 0, parsedCount: 10 }),
+        source({ sourceId: "zzz-fandom-events", game: "zzz", url: "https://zenless-zone-zero.fandom.com/api.php?action=parse&page=Event&format=json", eventCount: 5 }),
+        source({ sourceId: "zzz-fandom-city-fund", game: "zzz", url: "https://zenless-zone-zero.fandom.com/api.php?action=parse&page=New_Eridu_City_Fund&format=json", eventCount: 1 }),
+      ]}
+      now={now}
+      timezone={null}
+    />,
+  );
+  expect(html).toContain("zenless-zone-zero.fandom.com · Event schedule");
+  expect(html).toContain("zenless-zone-zero.fandom.com · Battle pass schedule");
+  expect(html).toContain("Game8 · Event schedule");
+  expect(html).toContain('href="https://zenless-zone-zero.fandom.com/wiki/New_Eridu_City_Fund"');
+  expect(html).not.toContain("api.php");
+  expect(html).toContain("5 current or upcoming events");
+  expect(html).toContain("No current events — all 10 on the page have ended");
+});
+
+test("a source whose rows have all ended is not called recent", () => {
+  const r = sourceReason(source({ eventCount: 0, parsedCount: 10 }), now);
+  expect(r.current).toBe(false);
+  expect(r.text).toContain("every event it lists has ended");
+});
