@@ -65,7 +65,7 @@ import {
   readableOnSurfaces,
 } from "./state/appearance.ts";
 import { GameMetaProvider } from "./state/gameMeta.tsx";
-import { useAppUpdate } from "./state/useAppUpdate.ts";
+import { reloadNewestApp, useAppUpdate } from "./state/useAppUpdate.ts";
 import { ENTRIES, NOTES, newestId, unseen } from "../shared/changelog.ts";
 import {
   ARCHIVE_COLLAPSE_MS,
@@ -215,7 +215,7 @@ export function ReaderApp() {
         >
           Export saved data for recovery
         </button>
-        <button type="button" onClick={() => location.reload()}>
+        <button type="button" onClick={() => void reloadNewestApp()}>
           Try again
         </button>
       </main>

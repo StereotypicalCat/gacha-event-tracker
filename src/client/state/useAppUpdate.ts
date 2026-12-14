@@ -62,6 +62,53 @@ export interface AppUpdate {
   dismiss: () => void;
 }
 
+/**
+ * Reload into the newest build there is — the could-not-open screen's Try again.
+ *
+ * That screen replaces the whole app, so the update notice above never renders
+ * on it, and a plain reload does not release a waiting worker: a reader whose
+ * old bundle could not read a newer feed got the same bundle back on every
+ * Try again (2026-12-14). So ask the server for a newer worker, hand over to
+ * one that is waiting or installing, and reload once it controls the page. With
+ * nothing newer, or no worker at all, it is the plain reload it always was.
+ */
+export async function reloadNewestApp(
+  container: ServiceWorkerContainer | undefined = "serviceWorker" in navigator
+    ? navigator.serviceWorker
+    : undefined,
+  reload: () => void = () => location.reload(),
+  later: (fn: () => void, ms: number) => unknown = setTimeout,
+): Promise<void> {
+  let done = false;
+  const once = () => {
+    if (done) return;
+    done = true;
+    reload();
+  };
+  try {
+    const reg = await container?.getRegistration();
+    if (container !== undefined && reg !== undefined) {
+      await reg.update().catch(() => {});
+      const worker = reg.waiting ?? reg.installing;
+      if (worker !== null && container.controller !== null) {
+        container.addEventListener("controllerchange", once, { once: true });
+        const tell = () => worker.postMessage({ type: SKIP_WAITING });
+        if (worker.state === "installed") tell();
+        else
+          worker.addEventListener("statechange", () => {
+            if (worker.state === "installed") tell();
+          });
+        // As in apply(): a handover that never lands still reloads.
+        later(once, 5000);
+        return;
+      }
+    }
+  } catch {
+    // A worker we cannot talk to is no reason to leave the button dead.
+  }
+  once();
+}
+
 export function useAppUpdate(): AppUpdate {
   const [ready, setReady] = useState(false);
   const [dismissed, setDismissed] = useState(false);
