@@ -1,3 +1,4 @@
+import { adoptReaderGames } from "./adopt.ts";
 import { applyReaderAliases } from "./aliases.ts";
 import { contentEvents, routeContentAction, routeReaderContent } from "./contentRouting.ts";
 import type { DisplayEvent } from "../../../shared/custom.ts";
@@ -14,6 +15,8 @@ import {
 } from "./schema.ts";
 export type ReaderAction = { at: string; opId: string } & (
   | { type: "content"; events: DisplayEvent[] }
+  /** Games a refreshed feed brought; `ids` are minted by the caller, one per game. */
+  | { type: "adopt"; games: string[]; ids: string[] }
   | {
       type: "outcome";
       accountId: string;
@@ -133,6 +136,14 @@ export function reduceReader(
   };
   if (action.type === "content") return routeReaderContent({ ...next, contentEvents: Object.fromEntries(action.events.filter(e => Object.keys(classificationFor(e)).length > 0).map(e => [e.id, e])) });
   if (action.type === "aliases") return applyReaderAliases(next, action.table);
+  if (action.type === "adopt") {
+    const ids = [...action.ids];
+    return adoptReaderGames(next, action.games, () => {
+      const id = ids.shift();
+      if (id === undefined) throw new Error("invalid");
+      return id;
+    });
+  }
   if (action.type === "outcome") {
     const key = pairKey(action.accountId, action.eventId);
     const a = next.accounts[action.accountId];

@@ -3,6 +3,7 @@ import { refreshAutomaticClocks } from "./clock.ts";
 import { reconcileLegacy } from "./legacy.ts";
 import type { LaneId } from "../../../shared/custom.ts";
 import { migrateLegacy } from "./migration.ts";
+import { adoptReaderGames } from "./adopt.ts";
 import {
   ReaderStateSchema,
   READER_KEYS,
@@ -59,8 +60,14 @@ export function initializeReader(
     if (saved !== null) {
       const parsed = ReaderStateSchema.safeParse(JSON.parse(saved));
       if (!parsed.success) return { ok: false, reason: "invalid" };
+      // A game added after this save existed needs an account to be listed
+      // anywhere; `migrateLegacy` only ran on the first visit.
       const next = routeReaderContent(refreshAutomaticClocks(
-        reconcileLegacy(parsed.data, readLegacy(storage), at),
+        adoptReaderGames(
+          reconcileLegacy(parsed.data, readLegacy(storage), at),
+          games,
+          mint,
+        ),
         at,
       ));
       if (next !== parsed.data) {

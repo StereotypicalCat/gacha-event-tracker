@@ -24,6 +24,7 @@ import {
 } from "./api.ts";
 import { createReaderStore, type ReaderStore } from "./state/reader/store.ts";
 import { openReader } from "./state/reader/open.ts";
+import { feedGames, gamesToAdopt } from "./state/reader/adopt.ts";
 import { ReaderContext, useReader } from "./state/reader/useReader.ts";
 import { saveBackup } from "./state/reader/backups.ts";
 import {
@@ -142,13 +143,7 @@ export function ReaderApp() {
       .then(async (feed) => {
         const opened = await openReader(
           localStorage,
-          [
-            ...new Set([
-              ...feed.sources.map((s) => s.game),
-              ...feed.events.map((e) => e.game),
-              "miliastra",
-            ]),
-          ],
+          feedGames(feed),
           new Date().toISOString(),
           mintAccountId,
         );
@@ -418,6 +413,14 @@ function ReaderContent({
   useEffect(() => {
     void dispatch({ type: "content", events: feed.events, ...actionMeta() });
   }, [feed.events, dispatch]);
+  // "Check for new data" can bring a game this tab opened without; give it an
+  // account now, so it is listed under Other games without a reload.
+  const toAdopt = gamesToAdopt(state, feedGames(feed)).join(" ");
+  useEffect(() => {
+    if (!toAdopt) return;
+    const games = toAdopt.split(" ");
+    void dispatch({ type: "adopt", games, ids: games.map(() => mintAccountId()), ...actionMeta() });
+  }, [toAdopt, dispatch]);
   useEffect(() => {
     if (!prefs.onboarded) return;
     const records = all

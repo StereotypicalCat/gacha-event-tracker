@@ -462,6 +462,7 @@ reader cannot see.
 | P5X, all regions | **20:00** | UTC (the shared EN/JP server) | 20:00 | 22:00 / 21:00 |
 | Punishing: Gray Raven, all regions | **05:00** | UTC (Global server) | 05:00 | 07:00 / 06:00 |
 | Stella Sora, all regions | **13:00** | UTC-7, fixed (one worldwide server) | 20:00 | 22:00 / 21:00 |
+| Silver Palace | 04:00 | regional default (pending owner in-game verification; not yet in Game-Time-Master on 2026-12-14) | 20:00 / 09:00 / 03:00 | 05:00 / 04:00 in Europe |
 
 **Where these come from.** Arknights, Reverse: 1999's Global server and Nikke were read off their
 own sources; Endfield's off its server map. Everything else in the table — and the hours that
@@ -819,6 +820,18 @@ legacyRaw with surviving v1 keys to carry older-tab deltas into the original acc
 resurrecting newer v2 deletions. Startup (finishing a pending restore, then migrating or reconciling)
 runs under the same reader lock as every save (`state/reader/open.ts`), so another tab's save
 cannot land between its read and its write. Parser aliases carry progress, ticks, amounts and archive/seen IDs.
+
+**A game added after a save existed gets its account on the next open** (`adoptReaderGames`,
+`state/reader/adopt.ts`). Every settings surface lists games from `state.accounts`, and
+`migrateLegacy` only runs on the first visit, so before 2026-12-14 a new built-in game (Silver
+Palace was the first since v2 shipped) had no account and appeared nowhere, not even under
+Settings → Other games. `initializeReader` now adopts every built-in `GameId` the feed names that no
+account (retired or not) belongs to, and an open tab does the same through the `adopt` action when
+"Check for new data" brings one. For an onboarded reader the game is appended to `knownGames` and
+`hiddenGames` and its account tracks nothing, so it arrives switched off (PRD F8) and "Follow game"
+starts it with its events; before setup it is offered, because the wizard decides. `miliastra` keeps
+its own routing, and reader-made lanes are never adopted. Nothing new returns the same state, so
+start-up writes nothing.
 
 Keys outside the envelope:
 
