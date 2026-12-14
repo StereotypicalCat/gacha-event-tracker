@@ -5,10 +5,11 @@
 For an agent picking this up with no prior conversation. Everything below is in the repo; this
 note only says where to start.
 
-- **Start with [`handoff.md`](handoff.md)** (also archived at
-  [`docs/handoffs/2026-12-14-post-deploy-silverpalace-zzz-handoff.md`](docs/handoffs/2026-12-14-post-deploy-silverpalace-zzz-handoff.md))
-  and the technical spec for the pending post-deploy fixes at
+- **Start here, then the archived handoff**
+  [`docs/handoffs/2026-12-14-post-deploy-silverpalace-zzz-handoff.md`](docs/handoffs/2026-12-14-post-deploy-silverpalace-zzz-handoff.md)
+  (the root `handoff.md` was retired once its work shipped) and the spec
   [`docs/superpowers/specs/2026-12-14-post-deploy-fixes-design.md`](docs/superpowers/specs/2026-12-14-post-deploy-fixes-design.md).
+  Nothing is in flight: `main` is clean and pushed to `origin`.
 - **Done on 2026-12-14, all on `main` (`824c2ac2`), pushed to `origin` and live:**
   - Added **Silver Palace** (`silverpalace` `GameId`, `silverpalace-game8-events`,
     `silverpalace-game8-banners`, `silverpalace-game8-codes`, and Elementa redemption guide).
@@ -27,6 +28,16 @@ note only says where to start.
   ZZZ banner page is a source; Fandom and Game8 copies keep each other's description when they fuse;
   and Genshin and ZZZ Fandom rows take their in-game description and exact end from their own
   articles. Open-ended `– TBA` rows on ZZZ's Fandom table stay excluded (owner's choice).
+- **Last on 2026-12-14 — the "could not open" incident** (after the Where Winds Meet deploy): tabs
+  still running the pre-WWM bundle rejected the whole feed over the unknown `wwm` game. Fixed three
+  ways, all verified in Chrome: the client drops rows for games it does not know
+  (`dropUnknownGames`); `sw.js` takes over on install instead of waiting for a tap; and the page
+  reloads itself **only when stuck** (owner's rule — a working tab is just offered the update;
+  `reloadWhenNewVersionArrives`, `takeoverIsUpdate`). A briefly pushed "reload every tab" version
+  (`c625e3aa`) was replaced by `4ecab177`. AGENTS.md § Shipping a new version, ARCHITECTURE and PRD
+  F14 record why. Also added: Where Winds Meet (Game8, `yearlessNear`), Silver Palace's server-time
+  banner ends, monthly Shot shop, pass EXP cap and `CONFIRMED_ENDS`, and its dailies label (Daily
+  Agenda; Vitality 240 at 6 min/pt; Free Time 300 at 24 min/pt — `src/shared/games.ts` comment).
 - **How the owner works** (their standing instructions, also in their personal Claude settings):
   once they approve a design, carry it through spec → plan → execution with no extra review stops,
   and report the decisions made at the end. Built-in figures are verified by the owner in game
