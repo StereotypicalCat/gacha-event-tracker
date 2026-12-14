@@ -386,3 +386,10 @@ describe("copying a built-in's record to the reader's copy", () => {
     });
   });
 });
+
+test("Silver Palace's pass EXP cap is the owner's in-game reading, on the Monday weekly reset", () => {
+  const cap = routinesFor("silverpalace").find((r) => r.id === "routine:silverpalace:battle-pass-exp");
+  expect(cap?.measure).toEqual({ kind: "amount", target: 12000, unit: "EXP" });
+  expect(cap?.period).toEqual({ unit: "week", startsOn: 1 });
+  expect(cap?.note).toContain("Confirmed in game, 2026-12-14.");
+});

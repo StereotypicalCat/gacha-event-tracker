@@ -200,10 +200,12 @@ export const GAMES: Record<GameId, GameMeta> = {
   // Silver Palace launched globally on 2026-12-14 with separate regional
   // servers (Asia, Americas, Europe, HK/MO/TW). Game8's banner schedule states
   // boundaries in `(Server Time)` rather than one global timezone, and launch
-  // guides report a 04:00 server-time daily reset; Game-Time-Master does not
-  // cover the game yet, so it takes the regional 04:00 default pending in-game
-  // verification of per-region offsets.
-  silverpalace: { id: "silverpalace", name: "Silver Palace", short: "Silver", hue: "#A8C0E0", studio: "Silver Studio / Elementa Games", dailyTasks: "Daily tasks" },
+  // guides report a 04:00 server-time daily reset, so it takes the regional
+  // 04:00 default. Europe confirmed in game by the owner, 2026-12-14: the Daily
+  // Records timer read 6h 41m at 20:18 UTC (reset 03:00 UTC = 04:00 UTC+1),
+  // and Weekly Quests roll on Monday at the same hour. Asia and America are
+  // still the default, unverified.
+  silverpalace: { id: "silverpalace", name: "Silver Palace", short: "Silver", hue: "#A8C0E0", studio: "Silver Studio / Elementa Games", dailyTasks: "Daily records" },
   // Where Winds Meet (NetEase) resets once worldwide at 21:00 UTC — 05:00 the
   // next day on UTC+8 — per every launch-era reset guide (Sportskeeda,
   // allthings.how, mein-mmo, read 2026-12-14); no per-region clocks. So every

@@ -48,11 +48,11 @@ note only says where to start.
 - [ ] **Confirm Where Winds Meet's daily reset in game** (added 2026-12-14 as one worldwide reset at
   21:00 UTC — 05:00 on a UTC+8 server day — from launch-era reset guides, not an official source). If
   it differs, update `GAMES.wwm` and the table in `docs/DATA-MODEL.md`.
-- [ ] **Confirm Silver Palace's daily server reset clock in game** (added 2026-12-14 using the
-  regional `04:00` default in `src/shared/games.ts`; Game-Time-Master did not yet list Silver Palace
-  on launch week). If its server offset or reset hour differs, update `GAMES.silverpalace` and the
-  table in `docs/DATA-MODEL.md`.
-
+- [ ] **Confirm Silver Palace's reset on Asia or America, if anyone plays there** (Europe confirmed in
+  game 2026-12-14: 04:00 UTC+1 daily, Weekly Quests on Monday; the other two regions take the regional
+  04:00 default unverified). Its battle pass, Truthfinder's Warrant, read as ending 2027-02-17 at
+  about 03:00 UTC (64d 6h left at 20:18 UTC on 2026-12-14), but no page dates it, so the app does not
+  show the window; the 12,000 weekly EXP cap is a routine.
 - [ ] **Redesign Settings → Your own events and games** (owner, 2026-10-17: “the split-up from
   the mockup is nice, but I guess it needs a bigger design”). Deferred on purpose: it works as well
   as it does today, which is enough for now. Direction from the owner: a heading per game you

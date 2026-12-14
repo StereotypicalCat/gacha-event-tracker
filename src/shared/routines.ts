@@ -685,6 +685,18 @@ export const ROUTINES: readonly Routine[] = [
     checked: "2026-10-16",
     note: "The base cap; the Puka Membership Program raises yours. Make it mine to set it.",
   },
+  // No page states this yet; read on the Europe server on launch day.
+  {
+    id: "routine:silverpalace:battle-pass-exp",
+    game: "silverpalace",
+    title: "Truthfinder's Warrant weekly EXP",
+    period: { unit: "week", startsOn: 1 },
+    measure: { kind: "amount", target: 12000, unit: "EXP" },
+    source: "https://game8.co/games/Silver-Palace",
+    asOf: "2026-12-14",
+    checked: "2026-12-14",
+    note: "The weekly cap on battle pass EXP; resets Monday at the daily reset. Confirmed in game, 2026-12-14.",
+  },
 ];
 
 /** A game's built-ins, in the order listed. */
