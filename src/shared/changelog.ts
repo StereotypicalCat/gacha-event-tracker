@@ -51,6 +51,14 @@ export const KIND_LABEL: Record<Entry["kind"], string> = {
 
 export const ENTRIES: Entry[] = [
   {
+    id: "where-winds-meet",
+    date: "2026-12-14",
+    kind: "games",
+    title: "Where Winds Meet is now on the calendar",
+    body: "Its current season and events come from Game8, each with a short description. It arrives under Settings → Other games; Follow game turns it on.",
+    ref: "b44afde",
+  },
+  {
     id: "zzz-article-descriptions",
     date: "2026-12-14",
     kind: "feature",
