@@ -51,6 +51,14 @@ export const KIND_LABEL: Record<Entry["kind"], string> = {
 
 export const ENTRIES: Entry[] = [
   {
+    id: "unknown-game-no-longer-blocks",
+    date: "2026-12-14",
+    kind: "fix",
+    title: "A newly added game no longer stops the app from opening",
+    body: "After Where Winds Meet was added, a tab still running the previous version could show \"Event Clock could not open\". Older versions now skip a game they do not know, and Try again on that screen loads the newest version.",
+    ref: "390e7aa",
+  },
+  {
     id: "silverpalace-launch-window-end",
     date: "2026-12-14",
     kind: "fix",
