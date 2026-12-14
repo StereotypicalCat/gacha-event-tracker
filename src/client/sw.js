@@ -15,7 +15,8 @@
  * Serving the shell cache-first is also what makes a deploy invisible: the
  * reader this app is built for leaves the tab open for days, so they would keep
  * running the bundle they first loaded. So a new worker takes over as soon as
- * it has installed and reloads open tabs into the new build — see `install`.
+ * it has installed; a working tab is offered the new version, and only a tab
+ * that could not open reloads itself — see `install`.
  */
 
 /*
@@ -53,52 +54,32 @@ const FONT_HOSTS = new Set(["fonts.googleapis.com", "fonts.gstatic.com"]);
 /** What a page sends to ask a waiting worker to take over now. */
 const SKIP_WAITING = "skip-waiting";
 
-/*
- * Whether this worker is replacing another, decided at install: by activate,
- * `registration.active` is this worker. A first install has nothing open to
- * bring forward — the page that registered it is already the newest build.
- */
-let replacing = false;
-
 self.addEventListener("install", (event) => {
-  replacing = self.registration.active != null;
-  // Take over without waiting for the reader (owner's decision, 2026-12-14).
-  // Waiting stranded readers whose old bundle could not read a newer feed: it
-  // showed "could not open", where the update notice never renders, and a
-  // reload never releases a waiting worker, so Try again brought back the same
-  // broken bundle until every tab was closed. The old bundle cannot be fixed;
-  // only the worker it downloads can.
+  // Take over without waiting for a tap (owner's decision, 2026-12-14). Waiting
+  // stranded readers whose old bundle could not read a newer feed: it showed
+  // "could not open", where the update notice never renders, and a reload
+  // never releases a waiting worker, so Try again brought back the same broken
+  // bundle until every tab was closed.
+  //
+  // Taking over is not reloading. A tab that is working keeps running and is
+  // offered the new version (useAppUpdate); only a tab that could not open
+  // reloads itself (reloadWhenNewVersionArrives). The worker cannot see what a
+  // tab shows, so it never navigates one.
   event.waitUntil(precache().then(() => self.skipWaiting()));
 });
 
 self.addEventListener("activate", (event) => {
-  const claimed = caches
-    .keys()
-    .then((keys) =>
-      Promise.all(
-        keys.filter((k) => k !== CACHE_NAME).map((k) => caches.delete(k)),
-      ),
-    )
-    .then(() => self.clients.claim());
-  event.waitUntil(claimed);
-  // Started once claimed but deliberately outside waitUntil: a reload's fetch
-  // is held until activation finishes, so awaiting it here deadlocks — the
-  // worker sits in "activating" and the tab freezes (seen in Chrome).
-  if (replacing) void claimed.then(reloadOpenTabs, () => {});
+  event.waitUntil(
+    caches
+      .keys()
+      .then((keys) =>
+        Promise.all(
+          keys.filter((k) => k !== CACHE_NAME).map((k) => caches.delete(k)),
+        ),
+      )
+      .then(() => self.clients.claim()),
+  );
 });
-
-/**
- * Reload every open tab into the build this worker just cached.
- *
- * Claiming alone would leave each tab running the old bundle against the new
- * cache, and leave a stuck tab stuck. Nothing a reader marks or ticks lives in
- * the page — it is in localStorage — so a reload costs scroll position and any
- * half-typed form, once per deploy. A tab that cannot be navigated is skipped.
- */
-async function reloadOpenTabs() {
-  const tabs = await self.clients.matchAll({ type: "window" });
-  await Promise.allSettled(tabs.map((tab) => tab.navigate(tab.url)));
-}
 
 /**
  * Store the shell this worker was built with.

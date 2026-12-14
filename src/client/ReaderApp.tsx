@@ -65,7 +65,11 @@ import {
   readableOnSurfaces,
 } from "./state/appearance.ts";
 import { GameMetaProvider } from "./state/gameMeta.tsx";
-import { reloadNewestApp, useAppUpdate } from "./state/useAppUpdate.ts";
+import {
+  reloadNewestApp,
+  reloadWhenNewVersionArrives,
+  useAppUpdate,
+} from "./state/useAppUpdate.ts";
 import { ENTRIES, NOTES, newestId, unseen } from "../shared/changelog.ts";
 import {
   ARCHIVE_COLLAPSE_MS,
@@ -170,6 +174,15 @@ export function ReaderApp() {
     return () => ac.abort();
   }, []);
   useEffect(() => () => store?.dispose(), [store]);
+  // The one unasked reload: a page that could not open has nothing to lose, so
+  // a newer version taking over brings it straight back (useAppUpdate.ts).
+  useEffect(
+    () =>
+      error && location.protocol.startsWith("http")
+        ? reloadWhenNewVersionArrives()
+        : undefined,
+    [error],
+  );
   if (error)
     return (
       <main className="app-shell reader-ui">

@@ -109,6 +109,62 @@ export async function reloadNewestApp(
   once();
 }
 
+/**
+ * Is a new worker taking control of this page an update worth offering?
+ *
+ * The worker takes over on install (sw.js) rather than waiting, so a working
+ * tab learns of a deploy from `controllerchange`, not from a waiting worker.
+ * The first worker claiming a page that had none is a first install: nothing
+ * is being replaced, so nothing is offered.
+ */
+export function takeoverIsUpdate(hadControllerAtLoad: boolean): boolean {
+  return hadControllerAtLoad;
+}
+
+/**
+ * On the could-not-open screen, reload as soon as a newer version takes over.
+ *
+ * This is the only reload the app makes unasked, and only from a page with
+ * nothing on it to lose (owner: reload only when stuck, 2026-12-14). It also
+ * keeps asking the server for a newer worker, so a deploy that fixes the cause
+ * reaches the screen without the reader doing anything. Returns the cleanup.
+ */
+export function reloadWhenNewVersionArrives(
+  container: ServiceWorkerContainer | undefined = "serviceWorker" in navigator
+    ? navigator.serviceWorker
+    : undefined,
+  reload: () => void = () => location.reload(),
+): () => void {
+  if (container === undefined) return () => {};
+  let done = false;
+  const onChange = () => {
+    if (done) return;
+    done = true;
+    reload();
+  };
+  container.addEventListener("controllerchange", onChange);
+  // Ask now, every quarter hour, and whenever the tab comes back into view: a
+  // stuck tab left open in the background then mends itself by the time the
+  // reader looks at it again. Our own origin, so § Scraping conduct is not in
+  // play; the cadence only bounds how long a fixed deploy takes to arrive.
+  const check = () =>
+    void container
+      .getRegistration()
+      .then((reg) => reg?.update())
+      .catch(() => {});
+  const onVisible = () => {
+    if (globalThis.document?.visibilityState === "visible") check();
+  };
+  check();
+  const timer = setInterval(check, 15 * 60 * 1000);
+  globalThis.document?.addEventListener("visibilitychange", onVisible);
+  return () => {
+    clearInterval(timer);
+    globalThis.document?.removeEventListener("visibilitychange", onVisible);
+    container.removeEventListener("controllerchange", onChange);
+  };
+}
+
 export function useAppUpdate(): AppUpdate {
   const [ready, setReady] = useState(false);
   const [dismissed, setDismissed] = useState(false);
@@ -116,6 +172,8 @@ export function useAppUpdate(): AppUpdate {
   /** The worker the Reload button is wired to. */
   const waiting = useRef<ServiceWorker | null>(null);
   const reloaded = useRef(false);
+  /** A newer worker already controls this page; Reload needs no handshake. */
+  const takenOver = useRef(false);
 
   const reload = useCallback(() => {
     if (reloaded.current) return;
@@ -128,6 +186,16 @@ export function useAppUpdate(): AppUpdate {
     if (!location.protocol.startsWith("http")) return;
 
     let stopped = false;
+    // A working tab is never reloaded under the reader: a worker that took
+    // over (sw.js no longer waits) is offered, like a waiting one was.
+    const hadController = navigator.serviceWorker.controller !== null;
+    const onTakeover = () => {
+      if (stopped || !takeoverIsUpdate(hadController)) return;
+      takenOver.current = true;
+      setDismissed(false);
+      setReady(true);
+    };
+    navigator.serviceWorker.addEventListener("controllerchange", onTakeover);
     let registration: ServiceWorkerRegistration | null = null;
     let lastChecked = Date.now();
 
@@ -190,6 +258,7 @@ export function useAppUpdate(): AppUpdate {
 
     return () => {
       stopped = true;
+      navigator.serviceWorker.removeEventListener("controllerchange", onTakeover);
       clearInterval(timer);
       document.removeEventListener("visibilitychange", onVisible);
     };
@@ -197,7 +266,12 @@ export function useAppUpdate(): AppUpdate {
 
   const apply = useCallback(() => {
     const worker = waiting.current;
-    if (worker === null) return;
+    if (worker === null) {
+      if (!takenOver.current) return;
+      setApplying(true);
+      reload();
+      return;
+    }
     setApplying(true);
     // Reload when the new worker takes over, not when the message is sent:
     // reloading first would re-run the old bundle, because a plain reload does

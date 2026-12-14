@@ -327,24 +327,27 @@ build:static ──► sw.js stamped with a hash of the built shell
 browser byte-compares sw.js on navigation, hourly, and when the tab is
 revealed (registration.update)
                         │
-   bytes differ ──► new worker installs, precaches, skipWaiting()
+   bytes differ ──► new worker installs, precaches, skipWaiting(), claims
                         │
-   activate ──► clients.claim() ──► every open tab navigated to its own URL
+   page sees controllerchange
+        ├─ working page ──► UpdateNotice "A new version of Event Clock is ready." [Reload] [×]
+        └─ could-not-open screen ──► location.reload()
 ```
 
-Until 2026-12-14 the worker waited for the reader to tap Reload on an UpdateNotice. That stranded
-readers whose old bundle could not read a newer feed (it named Where Winds Meet, which the old
-`GameId` enum lacked): the could-not-open screen renders no notice, and a reload never releases a
-waiting worker. An old bundle cannot be patched after the fact; the worker it downloads can. The
-owner chose a reload per deploy over that. The UpdateNotice and the `skip-waiting` message remain as
-the fallback for a worker that is somehow still waiting, and because older bundles send the message.
+Until 2026-12-14 the worker waited for the reader to tap Reload. That stranded readers whose old
+bundle could not read a newer feed (it named Where Winds Meet, which the old `GameId` enum lacked):
+the could-not-open screen renders no notice, and a reload never releases a waiting worker. Now the
+worker takes over at once, so a stuck reader's Try again — or next visit — gets the new build
+(a second press if the first was what downloaded it). A briefly shipped version also navigated every
+open tab; the owner ruled that a page may reload itself only when it is stuck, and the worker cannot
+see that, so the decision lives in the page.
 
 Four properties this depends on, each of them load-bearing:
 
-- **The worker takes over on install and reloads open tabs on activate — but only when it replaces
-  another worker.** A first install reloads nothing: the page that registered it is already the
-  newest build. Tabs are reloaded rather than merely claimed, because a claimed tab keeps running the
-  old bundle against the new cache with nothing on screen saying so.
+- **The worker takes over on install and navigates nothing.** A working tab keeps running the old
+  bundle against the new cache until the reader taps Reload on the notice, which `controllerchange`
+  raises (`takeoverIsUpdate`: not on a first install, where nothing is replaced). The `skip-waiting`
+  message remains for older bundles, which still send it.
 - **The build id is derived, not remembered.** `scripts/build-static.ts` hashes the built shell
   (`index.html`, `main.js`, `styles.css`, `sw.js` source) and substitutes it for `__BUILD__` in the
   worker, so any shell change alters the worker's bytes and is therefore offered. The predecessor was

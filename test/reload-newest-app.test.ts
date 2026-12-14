@@ -1,5 +1,10 @@
 import { describe, expect, test } from "bun:test";
-import { reloadNewestApp, SKIP_WAITING } from "../src/client/state/useAppUpdate.ts";
+import {
+  reloadNewestApp,
+  reloadWhenNewVersionArrives,
+  SKIP_WAITING,
+  takeoverIsUpdate,
+} from "../src/client/state/useAppUpdate.ts";
 
 /**
  * "Try again" on the could-not-open screen.
@@ -32,7 +37,11 @@ function fakeContainer(reg: object | undefined, controller: object | null = {}) 
     controller,
     getRegistration: async () => reg,
     addEventListener: (_: string, l: Listener) => listeners.push(l),
-    takeOver: () => listeners.forEach((l) => l()),
+    removeEventListener: (_: string, l: Listener) => {
+      const i = listeners.indexOf(l);
+      if (i >= 0) listeners.splice(i, 1);
+    },
+    takeOver: () => [...listeners].forEach((l) => l()),
   };
 }
 const harness = () => {
@@ -93,5 +102,48 @@ describe("Try again takes the newest build", () => {
       await reloadNewestApp(sw as never, h.reload, h.later);
       expect(h.reloads).toBe(1);
     }
+  });
+});
+
+describe("a tab that could not open reloads itself when a new version takes over", () => {
+  // The worker takes over on install but never navigates a tab: it cannot see
+  // whether the tab is working. So the could-not-open screen watches for the
+  // new worker itself (owner: reload only when stuck, 2026-12-14).
+  test("reloads once when a new worker takes control, and asks the server for one", async () => {
+    let updated = 0;
+    const sw = fakeContainer({ waiting: null, installing: null, update: async () => void updated++ });
+    const h = harness();
+    const stop = reloadWhenNewVersionArrives(sw as never, h.reload);
+    await Promise.resolve();
+    await Promise.resolve();
+    expect(updated).toBe(1);
+    expect(h.reloads).toBe(0);
+    sw.takeOver();
+    sw.takeOver();
+    expect(h.reloads).toBe(1);
+    stop();
+  });
+
+  test("stops watching once the screen is gone", () => {
+    const sw = fakeContainer(undefined);
+    const h = harness();
+    reloadWhenNewVersionArrives(sw as never, h.reload)();
+    sw.takeOver();
+    expect(h.reloads).toBe(0);
+  });
+
+  test("without a service worker it does nothing", () => {
+    const h = harness();
+    reloadWhenNewVersionArrives(undefined, h.reload)();
+    expect(h.reloads).toBe(0);
+  });
+});
+
+describe("a working tab is offered the new version, never reloaded", () => {
+  test("a takeover replacing an earlier worker is an update to offer", () => {
+    expect(takeoverIsUpdate(true)).toBe(true);
+  });
+  test("the first worker claiming a fresh page is not", () => {
+    expect(takeoverIsUpdate(false)).toBe(false);
   });
 });
