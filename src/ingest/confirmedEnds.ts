@@ -63,7 +63,7 @@ export const CONFIRMED_ENDS: readonly ConfirmedEnd[] = [
     endsAt: SP_LAUNCH_END,
     source: SP_EVENTS,
     confirmed: "2026-12-14",
-    note: "The in-game notice: Gleamdrift Key draws run from the 1.0 update until 2027/01/25 05:59:59 UTC+8. Game8's 'January 25' read as Europe's reset was five hours late.",
+    note: "Gleamdrift Key draws, shown once the Equestrian skill is learned. Its timer read 41d 0h on Europe at 21:55 UTC, 2026-12-14 (21:55–22:55 UTC); the minute is the 1.0 notice's 2027/01/25 05:59:59 UTC+8.",
   },
 ];
 

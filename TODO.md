@@ -72,7 +72,8 @@ note only says where to start.
   correct in the same session: Opening Sign In (24 Jan, 04:00 reset); The Ant's Revenge and Her Heart,
   the Flames Within (4 Jan, 11:59 server time, fixed in `f3274ee`); the monthly Shot shop (the 1st).
   Fortnight of Deduction, A Tale of Growth, Assistant Appointment and City Wanderer's Guide are
-  permanent. Starlight Gleaning was not visible in game on 2026-12-14; only the notice dates it.
+  permanent. Starlight Gleaning appears in game only once the Equestrian skill is learned; its timer then read
+  41d 0h at 21:55 UTC, matching the notice.
 - [ ] **Redesign Settings → Your own events and games** (owner, 2026-10-17: “the split-up from
   the mockup is nice, but I guess it needs a bigger design”). Deferred on purpose: it works as well
   as it does today, which is enough for now. Direction from the owner: a heading per game you
