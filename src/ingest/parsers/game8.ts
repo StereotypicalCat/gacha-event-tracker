@@ -1,8 +1,12 @@
 import {
   eventId,
+  Region,
   type EventType,
   type GachaEvent,
 } from "../../shared/schema.ts";
+import { serverOffsetUtc } from "../../shared/time.ts";
+
+const REGIONS = Region.options;
 import {
   parseAdjacentFullRange,
   parseFullRange,
@@ -10,6 +14,7 @@ import {
   parseMonthDayRange,
   parseYearlessMonthDayRange,
   parseMonthDayYear,
+  parseServerTimeEndRange,
   parseOpenRange,
   parseShortSlashRange,
   parseSlashDateTimeRange,
@@ -122,6 +127,8 @@ interface Candidate {
   start: ParsedInstant;
   end: ParsedInstant | null;
   type?: EventType;
+  /** The end as a wall time on each server's own clock (`(Server Time)`). */
+  serverEnd?: { year: number; month: number; day: number; hour: number; minute: number };
 }
 
 export function parseGame8EventsPage(
@@ -472,7 +479,12 @@ function readDetailsUnder(
     if (!dateSlice) continue;
     // A year-less range is dated only where the source opted in (owner,
     // 2026-12-14: Where Winds Meet), and only after every dated shape failed.
+    // A stated server clock beats the bare date the shapes below would keep.
+    const server = parseServerTimeEndRange(dateSlice);
     const range =
+      (server === null
+        ? null
+        : { start: server.start, end: { iso: server.endWallIso, precision: "exact" as const } }) ??
       parseRange(dateSlice) ??
       (ctx.yearlessNear === true
         ? parseYearlessMonthDayRange(dateSlice, ctx.now)
@@ -514,6 +526,7 @@ function readDetailsUnder(
       start: range.start,
       end: range.end,
       ...(type !== undefined ? { type } : {}),
+      ...(server === null ? {} : { serverEnd: server.endWall }),
     });
   }
 
@@ -701,6 +714,23 @@ function toEvent(c: Candidate, ctx: ParseContext): GachaEvent {
   else if (c.end.precision === "day") confidence -= 0.05;
 
   const title = eventName(c.title);
+  // An end on each server's own clock is one instant per region.
+  const regionEnds =
+    c.serverEnd === undefined
+      ? null
+      : (Object.fromEntries(
+          REGIONS.map((region) => {
+            const w = c.serverEnd!;
+            const ms =
+              Date.UTC(w.year, w.month - 1, w.day, w.hour, w.minute) -
+              serverOffsetUtc(region, ctx.game) * 3_600_000;
+            return [region, new Date(ms).toISOString()];
+          }),
+        ) as Record<Region, string>);
+  const end =
+    regionEnds === null
+      ? c.end
+      : { iso: Object.values(regionEnds).sort()[0]!, precision: "exact" as const };
   return {
     id: eventId(ctx.game, title, c.start.iso),
     game: ctx.game,
@@ -710,13 +740,13 @@ function toEvent(c: Candidate, ctx: ParseContext): GachaEvent {
     summary: c.summary,
     startsAt: c.start.iso,
     startPrecision: c.start.precision,
-    endsAt: c.end?.iso ?? null,
-    endPrecision: c.end?.precision ?? "unknown",
-    // Game8 does not state whether an end follows per-region reset, so these
-    // are recorded as global rather than guessing a region split. A source that
-    // does state it should populate these properly.
-    regionScoped: false,
-    regionEnds: null,
+    endsAt: end?.iso ?? null,
+    endPrecision: end?.precision ?? "unknown",
+    // Game8 usually does not state whether an end follows per-region reset, so
+    // those are recorded as global rather than guessing a region split. Where it
+    // states `(Server Time)` (Silver Palace's banners), each region gets its own.
+    regionScoped: regionEnds !== null,
+    regionEnds,
     sourceUrl: ctx.sourceUrl,
     sourceId: ctx.sourceId,
     status: "published",

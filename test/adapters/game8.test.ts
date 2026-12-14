@@ -2124,7 +2124,7 @@ describe("Silver Palace (game8 Details-column events and banners)", () => {
     }
   });
 
-  test("reads current and upcoming limited banners at day precision and skips permanent banners", async () => {
+  test("reads current and upcoming limited banners, at their stated server time, and skips permanent banners", async () => {
     const banners = await runAdapter(
       adapter("silverpalace-game8-banners"),
       bannersFixture,
@@ -2135,8 +2135,9 @@ describe("Silver Palace (game8 Details-column events and banners)", () => {
       expect(b.type).toBe("banner");
       expect(b.startPrecision).toBe("day");
     }
+    // `Jan. 04, 2027, 11:59 AM (Server Time)`: Asia's 11:59 is the earliest.
     expect(banners.find((b) => b.title === "The Ant's Revenge")?.endsAt).toBe(
-      "2027-01-04T00:00:00.000Z",
+      "2027-01-04T03:59:00.000Z",
     );
     expect(
       banners.find((b) => b.title === "The Rose Upon the Rood of Blood")?.endsAt,

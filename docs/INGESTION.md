@@ -188,6 +188,14 @@ the source went from one event to zero and the run reported a shape change. What
 infer a missing year: Game8's summary rows write `08/12 - 08/24`, and this being the last reader tried
 means a year guessed here becomes a confidently dated event with nothing left to catch it.
 
+**A Game8 end stated on the server's clock is kept per region.** Silver Palace's banner page writes
+`Dec. 14, 2026 - Jan. 04, 2027, 11:59 AM (Server Time)`, and the dated readers above kept only the
+day, so the app counted down to the morning reset, eight hours early on Europe (the owner's in-game
+timer, 2026-12-14). `parseServerTimeEndRange` reads it first, as a wall time, and `game8.ts` turns that
+into one exact end per region with the game's server offsets (`serverOffsetUtc`), `regionScoped: true`,
+and `endsAt` the earliest. The zone is required; a bare clock still names nothing. It is the only
+Game8 page that writes this form today.
+
 **The one exception is opt-in per source, and lives outside that ladder.** Where Winds Meet's Game8
 page prints its ongoing rows as `Event Duration: December 18 - January 1` and never a year, so under
 the rule above the game could not be covered at all. The owner allowed it on 2026-12-14:

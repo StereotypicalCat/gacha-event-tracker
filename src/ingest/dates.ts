@@ -188,6 +188,47 @@ export function parseYearlessMonthDayRange(
 }
 
 /**
+ * "Dec. 14, 2026 - Jan. 04, 2027, 11:59 AM (Server Time)" → the start day, and
+ * the end as a **wall time on the server's clock**, not yet an instant.
+ *
+ * Which instant that is depends on the reader's server, so converting it is the
+ * caller's job, with the game's server offsets (`serverOffsetUtc`). The zone is
+ * required: a bare `11:59 AM` names no clock, and is left to the readers that
+ * drop it. Silver Palace's Game8 banner page (2026-12-14) is the one page using
+ * this form; the owner's in-game timer on Europe agreed with 11:59 UTC+1.
+ */
+export function parseServerTimeEndRange(input: string): {
+  start: ParsedInstant;
+  endWall: { year: number; month: number; day: number; hour: number; minute: number };
+  endWallIso: string;
+} | null {
+  const m =
+    /^\s*([A-Za-z]+)\.?\s+(\d{1,2}),\s*(\d{4})\s*[-–—]\s*([A-Za-z]+)\.?\s+(\d{1,2}),\s*(\d{4}),?\s+(\d{1,2}):(\d{2})\s*(AM|PM)?\s*\(Server Time\)/i.exec(
+      input,
+    );
+  if (!m) return null;
+  const startMonth = monthNumber(m[1] ?? "");
+  const endMonth = monthNumber(m[4] ?? "");
+  if (startMonth === null || endMonth === null) return null;
+  let hour = Number(m[7]);
+  const minute = Number(m[8]);
+  const half = m[9]?.toUpperCase();
+  if (half !== undefined) {
+    if (hour < 1 || hour > 12) return null;
+    hour = (hour % 12) + (half === "PM" ? 12 : 0);
+  }
+  const startIso = iso(Number(m[3]), startMonth, Number(m[2]));
+  const endIso = iso(Number(m[6]), endMonth, Number(m[5]), hour, minute);
+  if (startIso === null || endIso === null) return null;
+  return {
+    start: { iso: startIso, precision: "day" },
+    endWall: { year: Number(m[6]), month: endMonth, day: Number(m[5]), hour, minute },
+    // The wall time read as if UTC: for ordering checks only, never published.
+    endWallIso: endIso,
+  };
+}
+
+/**
  * "Aug. 14, 2026 - Aug. 24, 2026" → both instants.
  *
  * Distinct from parseMonthDayRange, where the single stated year belongs to the
