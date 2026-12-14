@@ -330,8 +330,8 @@ test("a day cell says weekday and date, and aria-pressed tracks the tick", () =>
   const a = byGame("genshin");
   (state.data[a.id]!.daily[a.clocks[0]!.id] ??= {})["dailies:genshin"] = { days: ["2026-11-03"] };
   const html = page(state);
-  expect(html).toMatch(/aria-label="Tue, 3 Nov"[^>]*aria-pressed="true"/);
-  expect(html).toMatch(/aria-label="Wed, 4 Nov"[^>]*aria-pressed="false"/);
+  expect(html).toMatch(/aria-label="Tue,? 3 Nov"[^>]*aria-pressed="true"/);
+  expect(html).toMatch(/aria-label="Wed,? 4 Nov"[^>]*aria-pressed="false"/);
 });
 
 test("the first game with something behind is chosen", () => {

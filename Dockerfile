@@ -6,7 +6,7 @@
 # fetching anything — so the image is reproducible and needs no network at
 # build time.
 
-FROM oven/bun:1.3-alpine AS build
+FROM oven/bun:1.4-alpine AS build
 WORKDIR /app
 
 # Dependencies first, so a source-only change reuses this layer.
@@ -35,7 +35,7 @@ RUN bun run typecheck && bun test
 RUN bun run build
 
 
-FROM oven/bun:1.3-alpine AS runtime
+FROM oven/bun:1.4-alpine AS runtime
 WORKDIR /app
 
 ENV NODE_ENV=production
