@@ -778,8 +778,11 @@ or retyping a field does.
 
 `sources` is a `SourceHealth` per registered source (`src/shared/feed.ts`), and it is what the
 footer's freshness line and CI's build gate both read. Three of its fields describe one source's
-last document and only make sense together: `eventCount` is what it contributed after expired events
-were dropped, `parsedCount` is what the same bytes yield when parsed as of their own capture date,
+last document and only make sense together: `eventCount` is how many of its rows had not ended when
+the feed was built (`liveCount` in `src/ingest/health.ts` — counted, not filtered, because Game8's
+parser leaves ended rows in and the merge still needs them to catch a contradicting end; until
+2026-12-14 it was the raw row count, so Game8's ZZZ page read as ten live events when all ten had
+ended), `parsedCount` is what the same bytes yield when parsed as of their own capture date,
 and `statesNoEvents` says the page itself declared it currently lists none. That triple is what
 separates a parser that has stopped reading a redesigned page (a fault) from one whose events have
 all since ended, and from a game between versions (neither) — see `docs/INGESTION.md` § Stage 1.

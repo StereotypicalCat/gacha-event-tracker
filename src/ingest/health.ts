@@ -37,7 +37,8 @@ export interface HealthAdapter {
  *                  checked-in fixture on a clean checkout.
  * @param at        when those bytes were last confirmed current, or null when
  *                  we do not know.
- * @param eventCount events this source contributed to the feed, after expiry.
+ * @param eventCount events this source contributed to the feed, after expiry
+ *                  (`liveCount`).
  */
 export function sourceHealth(
   adapter: HealthAdapter,
@@ -97,4 +98,23 @@ export function sourceHealth(
     parsedCount,
     statesNoEvents,
   };
+}
+
+/**
+ * Rows not yet ended at `now` — the `eventCount` a source reports.
+ *
+ * Not every parser drops ended rows: Fandom's do, Game8's read whatever sits
+ * under its Ongoing/Upcoming headings and leave expiry to the client. So
+ * `events.length` called Game8's ZZZ page ten live events on 2026-12-14 when
+ * all ten had ended on 2026-12-01, and `staleSources` could not see it. The
+ * rows themselves still reach the merge, where an ended copy can still
+ * contradict a live one.
+ */
+export function liveCount(
+  events: readonly { endsAt: string | null }[],
+  now: string,
+): number {
+  const nowMs = Date.parse(now);
+  return events.filter((e) => e.endsAt === null || Date.parse(e.endsAt) > nowMs)
+    .length;
 }

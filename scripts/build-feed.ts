@@ -12,7 +12,7 @@
 import { ADAPTERS } from "../src/ingest/adapters/index.ts";
 import { applyArticleEnds } from "../src/ingest/articleEnds.ts";
 import { ArticleStore } from "../src/ingest/articleStore.ts";
-import { sourceHealth } from "../src/ingest/health.ts";
+import { liveCount, sourceHealth } from "../src/ingest/health.ts";
 import { mergeEvents } from "../src/ingest/merge.ts";
 import { SnapshotStore, freshnessAt, pickFixture } from "../src/ingest/snapshots.ts";
 import { EventFeed, SCHEMA_VERSION, type SourceHealth } from "../src/shared/feed.ts";
@@ -100,7 +100,7 @@ for (const adapter of ADAPTERS) {
 
   // Which of the three empties this is, decided in a module a test can reach
   // rather than here — see `src/ingest/health.ts` for why that matters.
-  const health = sourceHealth(adapter, html, at, events.length, {
+  const health = sourceHealth(adapter, html, at, liveCount(events, now), {
     lastConfirmedAt,
     contentChangedAt,
   });
@@ -116,11 +116,11 @@ for (const adapter of ADAPTERS) {
   // bare "0 events" reads as a fault and two of the three are not one.
   const note = health.statesNoEvents
     ? "  (the page states it currently lists none)"
-    : events.length === 0 && parsedCount !== null && parsedCount > 0
+    : health.eventCount === 0 && parsedCount !== null && parsedCount > 0
       ? `  (all ${parsedCount} have ended — stale page)`
       : "";
   console.log(
-    `  ${adapter.id.padEnd(24)} ${String(events.length).padStart(3)} events  ← ${file}${note}`,
+    `  ${adapter.id.padEnd(24)} ${String(health.eventCount).padStart(3)} events  ← ${file}${note}`,
   );
 }
 

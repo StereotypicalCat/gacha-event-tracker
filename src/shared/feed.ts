@@ -25,7 +25,7 @@ export const SourceHealth = z.object({
    * When the served bytes last changed.
    */
   contentChangedAt: z.string().datetime().nullable().default(null),
-  /** Events this source contributed to the feed — after expired ones are dropped. */
+  /** Events this source contributed that had not ended when the feed was built (`liveCount`). */
   eventCount: z.number().int().nonnegative(),
   /**
    * Events the document yields when parsed as of its own capture date, before

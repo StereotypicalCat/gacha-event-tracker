@@ -459,3 +459,21 @@ describe("mergedIds in the feed", () => {
     ]);
   });
 });
+
+test("liveCount counts only rows still running or not yet started at build time", async () => {
+  const { liveCount } = await import("../src/ingest/health.ts");
+  const at = "2026-12-14T12:00:00.000Z";
+  // Game8's ZZZ page kept ten 3.3 rows after they all ended on 2026-12-01; the
+  // source then read as ten live events on Data & sources.
+  expect(
+    liveCount(
+      [
+        { endsAt: "2026-12-01T03:59:00.000Z" },
+        { endsAt: "2026-12-14T12:00:00.000Z" },
+        { endsAt: "2027-01-12T03:59:00.000Z" },
+        { endsAt: null },
+      ],
+      at,
+    ),
+  ).toBe(2);
+});
