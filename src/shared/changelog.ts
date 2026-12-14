@@ -51,6 +51,14 @@ export const KIND_LABEL: Record<Entry["kind"], string> = {
 
 export const ENTRIES: Entry[] = [
   {
+    id: "silverpalace-pass-exp",
+    date: "2026-12-14",
+    kind: "games",
+    title: "Silver Palace: track Truthfinder's Warrant's weekly EXP cap",
+    body: "The 12,000 weekly cap is offered among Silver Palace's weekly routines, resetting Monday at the daily reset. Its daily reset on Europe is now confirmed in game.",
+    ref: "bd1f604",
+  },
+  {
     id: "where-winds-meet",
     date: "2026-12-14",
     kind: "games",
