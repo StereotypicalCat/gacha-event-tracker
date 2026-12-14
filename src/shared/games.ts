@@ -205,7 +205,12 @@ export const GAMES: Record<GameId, GameMeta> = {
   // Records timer read 6h 41m at 20:18 UTC (reset 03:00 UTC = 04:00 UTC+1),
   // and Weekly Quests roll on Monday at the same hour. Asia and America are
   // still the default, unverified.
-  silverpalace: { id: "silverpalace", name: "Silver Palace", short: "Silver", hue: "#A8C0E0", studio: "Silver Studio / Elementa Games", dailyTasks: "Daily records" },
+  // Daily chores, read in game by the owner 2026-12-14: the Daily Agenda (up to
+  // 100 points), Vitality (the energy spent on resource stages), and Free Time,
+  // a second energy capped at 300 — 296 read "full in 1:35:09", so about one
+  // point per 24 minutes and roughly five days from empty. Nothing here models
+  // energy caps; the label is the whole of it.
+  silverpalace: { id: "silverpalace", name: "Silver Palace", short: "Silver", hue: "#A8C0E0", studio: "Silver Studio / Elementa Games", dailyTasks: "Daily Agenda, Vitality, Free Time" },
   // Where Winds Meet (NetEase) resets once worldwide at 21:00 UTC — 05:00 the
   // next day on UTC+8 — per every launch-era reset guide (Sportskeeda,
   // allthings.how, mein-mmo, read 2026-12-14); no per-region clocks. So every
