@@ -207,8 +207,9 @@ export const GAMES: Record<GameId, GameMeta> = {
   // still the default, unverified.
   // Daily chores, read in game by the owner 2026-12-14: the Daily Agenda (up to
   // 100 points), Vitality (the energy spent on resource stages), and Free Time,
-  // a second energy capped at 300 — 296 read "full in 1:35:09", so about one
-  // point per 24 minutes and roughly five days from empty. Nothing here models
+  // a second energy capped at 300 that refills one point per 24 minutes, five
+  // days from empty: 296 read "full in 1:35:09" and 202 read "38:56:35", and
+  // only 24 minutes a point fits both. Nothing here models
   // energy caps; the label is the whole of it.
   silverpalace: { id: "silverpalace", name: "Silver Palace", short: "Silver", hue: "#A8C0E0", studio: "Silver Studio / Elementa Games", dailyTasks: "Daily Agenda, Vitality, Free Time" },
   // Where Winds Meet (NetEase) resets once worldwide at 21:00 UTC — 05:00 the
