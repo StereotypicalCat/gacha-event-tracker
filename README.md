@@ -20,7 +20,7 @@ review queue are specified but not built.
 | Piece | State |
 |---|---|
 | Event schema, date parsing, Game8 parser | Built, tested |
-| Twenty-two sources across twenty games | Built, tested |
+| Twenty-eight event sources (plus ten redeem-code sources) across twenty-one games | Built, tested |
 | Your own games and events, one-off or repeating | Built, tested |
 | Cross-source merge and conflict detection | Built, tested |
 | Input sanitization at the ingest boundary | Built, tested |
@@ -33,16 +33,13 @@ The feed is still a static JSON file rather than a database read: the refresh jo
 pages it fetched, CI rebuilds the feed from them, and a clean checkout with no snapshots falls back
 to the checked-in fixtures — so the build stays offline and reproducible either way.
 
-**The scheduled refresh does not reach every source.** game8.co answered the GitHub Actions runner
-with a bot-management `202` instead of the page, so the nine Game8 sources only moved when someone
-ran `bun run refresh` by hand from an address it will talk to. The wiki sources refresh on schedule
-as intended. `docs/SOURCES.md` records which hosts answer the runner and which do not; the footer
-shows when each lane was last refreshed, so a stale one is visible rather than silent.
-
-Since the move to Gitea the refresh runs from a **different address**, which is one of the two
-remedies `AGENTS.md` § Scraping conduct allows for this. Whether game8.co serves that address is
-**not yet established** — it needs one real single-source run on the runner, and until that has
-happened the paragraph above still describes what we know.
+**The scheduled refresh on Gitea reaches the wiki and Game8 sources alike.** game8.co answered the
+old GitHub Actions runner with a bot-management `202` instead of the page, so on GitHub those lanes
+only moved when someone ran `bun run refresh` by hand. Since moving scheduled refresh to Gitea
+Actions, `gitea-actions[bot]` receives HTTP `200` from `game8.co` as well as the community wikis
+(confirmed in `git log` on `snapshots/`). `docs/SOURCES.md` records each host's conduct and
+constraints, and the footer still shows when each lane was last refreshed so any stale or lapsed
+source stays visible rather than silent.
 
 ## Try it
 
@@ -124,18 +121,20 @@ date makes you miss content. Given the choice, this ships nothing rather than a 
 | Genshin Impact | Game8 + Fandom |
 | Honkai: Star Rail | Game8 |
 | Wuthering Waves | Game8 |
-| Zenless Zone Zero | Game8 |
+| Zenless Zone Zero | Game8 + Fandom |
 | Neverness to Everness | Game8 |
 | Persona 5: The Phantom X | Game8 |
 | Chaos Zero Nightmare | Game8 |
 | Umamusume: Pretty Derby | Game8 |
+| Silver Palace | Game8 (events + banners + codes) |
+| Punishing: Gray Raven | karendar.com |
 | Arknights: Endfield | Game8 + wiki.gg |
 | Arknights | arknights.wiki.gg |
 | Blue Archive | bluearchive.wiki |
 | Reverse: 1999 | Fandom |
 | Fate/Grand Order | Fandom |
 | Goddess of Victory: Nikke | Fandom |
-| Infinity Nikki | Fandom |
+| Infinity Nikki | Fandom (lapsed after Version 2.10 ended 26 Nov 2026; see docs/SOURCES.md) |
 | Girls' Frontline 2 | IOP Wiki |
 | hololive Dreams | holodori.wiki (lapsed since 19 Sep 2026; see docs/SOURCES.md § 16) |
 | Stella Sora | stellasora.miraheze.org |
@@ -143,9 +142,9 @@ date makes you miss content. Given the choice, this ships nothing rather than a 
 
 No event counts here on purpose: they change every refresh, and a number in
 this file that nobody updates is a number that lies. The app's header counts
-what is live right now. Infinity Nikki currently yields nothing — its source
-page has not moved in over a year — which is why the header says eighteen
-games rather than nineteen.
+what is live right now. Infinity Nikki and hololive Dreams currently yield
+nothing while their wikis are lapsed, so the header counts only the games with
+live or upcoming events in the feed.
 
 Honkai Impact 3rd is the one estimated lane. arustats.com publishes a version
 grid rather than dated events, so its events carry a much lower confidence than
@@ -166,7 +165,7 @@ row reads "Permanently Available" and its version grid shows `07/16` with no yea
 events hide in a combined cell (`Period: 08/09/26 - 08/30/26 During the event...`), which is where
 the `MM/DD/YY` parser earns its place.
 
-Endfield is still the only game with two sources; the rest have one each.
+Endfield, Genshin Impact, Zenless Zone Zero, and Silver Palace combine multiple sources per game; the rest have one event source each (plus battle-pass or redeem-code pages where available).
 
 ## Adding a source
 

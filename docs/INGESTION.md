@@ -48,10 +48,10 @@ Consequences worth internalising:
 
 | Parser | Site | Sources using it |
 |---|---|---|
-| `game8` | game8.co article calendars | Genshin, Star Rail, Wuthering Waves, ZZZ, Endfield, NTE, Persona 5: The Phantom X, Chaos Zero Nightmare, Umamusume |
+| `game8` | game8.co article calendars | Genshin, Star Rail, Wuthering Waves, ZZZ, Endfield, NTE, Persona 5: The Phantom X, Chaos Zero Nightmare, Umamusume, Silver Palace (events + banners) |
 | `wikigg` | wiki.gg MediaWiki `mp-event` templates | Endfield |
 | `akwiki` | arknights.wiki.gg's `mrfz-wtable` "Ongoing/upcoming" table | Arknights |
-| `fandom` | Fandom wikis via the MediaWiki `action=parse` API — five page templates: `Event \| Time Period \| Version` wikitables, FGO's picture-fenced `ONGOING EVENTS` blocks, Nikke's `Event \| Start(UTC+9) \| End(UTC+9)` tables, Infinity Nikki's `Event \| Duration \| Description \| Type` article-tables, and Genshin Impact's `Event \| Duration \| Type(s)` tables | Reverse: 1999, Fate/Grand Order, Nikke, Infinity Nikki, Genshin Impact |
+| `fandom` | Fandom wikis via the MediaWiki `action=parse` API — five page templates: `Event \| Time Period \| Version` wikitables, FGO's picture-fenced `ONGOING EVENTS` blocks, Nikke's `Event \| Start(UTC+9) \| End(UTC+9)` tables, Infinity Nikki's `Event \| Duration \| Description \| Type` article-tables, and HoYo's `Event \| Duration \| Type(s)` tables | Reverse: 1999, Fate/Grand Order, Nikke, Infinity Nikki, Genshin Impact, Zenless Zone Zero |
 | `fandomtable` | Fandom's dated **history table** via the same `action=parse` API — one `article-table` headed `Name \| Start \| End` (plus Image/Version), a row per run of a battle pass, found by heading rather than column position and skipped when its heading row names `Duration` (that is a version table). Titles come from a per-source `PASS_SOURCES` entry; only rows not yet ended by `ctx.now` are emitted, at day precision; a table whose dated runs have all ended states no events | Star Rail (Nameless Honor), ZZZ (New Eridu City Fund) |
 | `fandomversion` | Fandom's **version table** via the `action=parse` API — tables headed `Version Name \| Version Number \| Release Date \| End Date \| Duration` (the `Duration` heading is what `fandomtable` refuses, so no one table matches both). A pass is emitted for each version row not yet ended by `ctx.now`, only where the source's `VERSION_PASSES` entry states the pass follows the version, with who said so and when; day precision, unless the entry states the End Date is the last day and on whose reset the pass ends (Nikki: Asia's) | Infinity Nikki (Mira Journey) |
 | `bawiki` | bluearchive.wiki's rendered `/wiki/Events` — redesigned `#eventtable` unified schedule (and legacy JP/Global tabber) | Blue Archive |
@@ -297,8 +297,13 @@ several:
    an `Event Duration` row and a paragraph of prose. The listing tables above it put *unlock
    conditions* where a blurb would go, so this block is the only place on the page a description
    exists, and two events are dated nowhere else. *(Wuthering Waves)*
+10. **Two-column `Events | Details` and `Banner | Details` tables** — a title cell beside a single
+   `Details` cell carrying labelled fields (`Availability:`, `Date Start:`, `Event Type:`, featured
+   `Characters:` / `Motives:`) and trailing prose, sometimes with unclosed `<tr>` tags between rows.
+   Rows stating `Event Type: Permanent Gameplay` or `Permanent Events` inside `Details` are dropped
+   even when listed under Upcoming, and `Banner` tables map to `type: "banner"`. *(Silver Palace)*
 
-Shapes 1, 2, 4, 5, 6, 7, 8 and 9 are handled. Before assuming a new Game8 page will work, dump its
+Shapes 1, 2, 4, 5, 6, 7, 8, 9 and 10 are handled. Before assuming a new Game8 page will work, dump its
 heading/table structure and check which shape it uses — and check **every** table, not just the
 obvious one. Endfield was written off as undatable on a first pass that only inspected its
 `Duration` rows; its two real events were in a table further down.
@@ -679,18 +684,22 @@ beside Genshin.
   `fixtures/<game>/game8-codes-2026-10-18.*`.
 - **Parser.** The pages share Game8's copy-input markup but not their headings or columns.
   `parseGame8CodeTable` reads the section under each page's own "active codes" heading
-  (`src/ingest/codes/registry.ts`), skips any table there that says its codes have expired
+  (`src/ingest/codes/registry.ts`), skips any `<h3>` subsection titled past/expired/previous inside an
+  `<h2>` section (Umamusume's `Past Redeem Codes`), skips any table there that says its codes have expired
   (Wuthering Waves keeps one at the top), and reads the reward from the other cells, or from the
   code's own cell when they share one (Wuthering Waves, P5X). It also reads separate
   version/livestream `<h2>` sections (such as ZZZ's `All ZZZ X.Y Codes` / `Version X.Y Livestream
   Codes`, `Special Program Codes`, or Endfield's `Version X.Y Codes`), skipping any section whose
   prose states past-tense expiry or a passed deadline, and skipping expired or CN-only subsections.
-- **Expiry.** Active tables leave expiry null (they print "Expires TBA" or a date range without a
-  year, and a guessed year would be a fabricated date). Separate livestream/version sections record
-  an exact UTC `expiresAt` when the prose states a clock with an explicit UTC/GMT offset, or
-  `expiresOn` when it states only a calendar date.
-- **Umamusume.** The page currently states "No Publicly Released Codes Yet", which is what lets its
-  empty read be stored (`statesNoEvents`). A changed page still fails the gate.
+- **Expiry.** Active tables leave expiry null unless a cell states a dated availability range after an
+  `<hr>` separator (Silver Palace's `Rewards and Availability` column, which sets `expiresOn` and drops
+  once expired; otherwise pages print "Expires TBA" or a date range without a year, and a guessed year
+  would be a fabricated date). Separate livestream/version sections record an exact UTC `expiresAt`
+  when the prose states a clock with an explicit UTC/GMT offset, or `expiresOn` when it states only a
+  calendar date.
+- **Umamusume.** When no code is active, the page states "No Publicly Released Codes Yet" or "There
+  are currently no active redeem codes available" above its `Past Redeem Codes` archive, which is what
+  lets its empty read be stored (`statesNoEvents`). A changed page still fails the gate.
 - **Spot-checked against the live pages:** Star Rail's six codes, WUTHERINGGIFT, Endfield's
   ENDFIELDSTEAM / ENDFIELDGIFT / ENDFIELD4PC, CZN's NIGHTMARECARNIVAL and P5X's WEBSTORE1YEAR.
 
@@ -702,7 +711,8 @@ which are not assessed yet.
 
 **Where to redeem** (`src/shared/redeem.ts`). Each game with a codes source shows its in-game route,
 taken from its Game8 page's "How to redeem" section. An official web page gets a button only when the
-page links one on the publisher's domain. Today that is Genshin, Star Rail and ZZZ on hoyoverse.com.
+page links one on the publisher's domain. Today that is Genshin, Star Rail and ZZZ on hoyoverse.com,
+Silver Palace on elementagames.com, and Umamusume on cygames.com.
 Chaos Zero Nightmare names an official coupon page without linking it, and no URL could be confirmed,
 so it shows the in-game route only.
 

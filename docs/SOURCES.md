@@ -51,9 +51,11 @@ Two things this method cannot tell you, and both matter:
   in CI; **IOP Wiki** is permissive but unproven; **Chaos Zero Nightmare** and **Umamusume** are
   game8 and were therefore blind in CI by construction.
 
-  The Gitea runner may well be served where GitHub's was not — that is one of the two remedies
-  `AGENTS.md` allows — but "may well be" is not evidence. The check is the same one that produced the
-  list above: run a cycle, then read `git log` on `snapshots/` for what actually landed.
+  The Gitea runner is served where GitHub's was not: `git log` on `snapshots/` (e.g. `39958fa`) and
+  scheduled run 3222 (2026-12-14) confirm `gitea-actions[bot]` landing HTTP `200` snapshots across
+  all `game8.co` event and redeem-code sources as well as the Fandom `api.php` sources (under
+  `--assume-robots-on-403`). Keep the old GitHub evidence above on record so any future runner move
+  is re-measured rather than assumed.
 - **Whether a page will still look like this in six weeks.** Each recommendation below names the
   assertion `canParse` should make, so a redesign fails the source loudly instead of emptying a lane.
 
@@ -67,8 +69,8 @@ Two things this method cannot tell you, and both matter:
 | Azur Lane | Declined on conduct (`azurlane.koumakan.jp` `ai-input=no`), and both Fandom alternatives are dead archives |
 | Punishing: Gray Raven | **Built** (2026-09-12) on `karendar.com` — see § 6 |
 | Guardian Tales, Aether Gazer | Declined — see §§ 7, 9 |
-| Infinity Nikki | **Rebuilt** (2026-08-19) on `infinity-nikki.fandom.com` at day precision, replacing a Game8 page stale since August 2025 — see § 11 |
-| Silver Palace | Unreleased |
+| Infinity Nikki | **Rebuilt** (2026-08-19) on `infinity-nikki.fandom.com` at day precision, replacing a Game8 page stale since August 2025; recorded **lapsed** (2026-12-14) after Version 2.10 ended 2026-11-26 — see § 11 & below |
+| Silver Palace | **Built** (2026-12-14, launch day) on Game8 (`archives/649867` events, `648087` banners, `642430` codes) — see § 10 |
 | Honkai Impact 3rd | **Built** (2026-08-27) on `arustats.com`, and the only lane here whose dates are **estimates** — see § 14 |
 | Genshin Impact (Fandom) | **Built** (2026-09-12) on `genshin-impact.fandom.com`, second source for a blind lane — see § 15 |
 | hololive Dreams | Built (2026-08-18) on `holodori.wiki`, which **lapsed** after 19 Sep 2026; no fetchable replacement exists — see § 16 |
@@ -86,7 +88,8 @@ Two things this method cannot tell you, and both matter:
 | Guardian Tales | `guardian-tales.fandom.com/wiki/Events` | — | — | **Decline** — wiki stopped dating events in 2025 |
 | Azur Lane | none | — | — | **Still declined** — the Fandom alternatives are 2021 archives |
 | Aether Gazer | — | — | — | **Do not build. The game is shutting down.** |
-| Silver Palace | — | — | — | Unreleased; beta only |
+| Silver Palace | `game8.co/games/Silver-Palace/archives/{649867,648087}` (+ `642430` codes) | `game8` (`Details`-column reader) + `game8-code-table` | yes (on Gitea runner) | **BUILT** 2026-12-14 — launch events, limited banners, and 6 launch codes |
+| Zenless Zone Zero (Fandom) | `zenless-zone-zero.fandom.com/api.php?…page=Event` | `fandom`, fifth template | yes (via `api.php`) | **BUILT** 2026-12-14 — second ZZZ event source when Game8's ZZZ table went stale after Dec 1; Game8 keeps priority 10 |
 | Genshin Impact (Fandom) | `genshin-impact.fandom.com/api.php?…page=Event` | `fandom`, fifth template | yes (via `api.php`) | **BUILT** 2026-09-12 — adds 11 events Game8 missed; Game8 priority preserves localStorage IDs |
 | Star Rail — Nameless Honor | `honkai-star-rail.fandom.com/api.php?…page=Nameless_Honor` | new (`fandomtable`) | yes (via `api.php`) | **BUILT** 2026-10-16 — the pass window as one `other` event, day precision |
 | ZZZ — New Eridu City Fund | `zenless-zone-zero.fandom.com/api.php?…page=New_Eridu_City_Fund` | existing (`fandomtable`) | yes (via `api.php`) | **BUILT** 2026-10-16 — the live fund run as one `other` event, day precision |
@@ -403,10 +406,35 @@ why so the request does not come back.
 
 ---
 
-## 10. Silver Palace — unchanged
+## 10. Silver Palace — BUILT 2026-12-14 (global launch day)
 
-Still unreleased. The Dichotomy Beta ran 23 July – 13 August 2026; no launch date announced;
-projections point at late 2026 / early 2027. Nothing to scrape, as `docs/FEEDBACK.md` already says.
+**Sources:**
+- Events: `https://game8.co/games/Silver-Palace/archives/649867` ("All Events and Schedule")
+- Banners: `https://game8.co/games/Silver-Palace/archives/648087` ("List of Banners")
+- Redeem codes: `https://game8.co/games/Silver-Palace/archives/642430` ("Silver Palace Redeem Codes")
+
+Silver Palace launched worldwide on 14 December 2026 (Elementa Games / Silver Studio). All three
+Game8 pages went live on launch day and answer our `User-Agent` with HTTP `200` under a permissive
+`robots.txt`.
+
+- **Events (`649867`).** Uses two-column `Events | Details` tables under `All Ongoing Events`, `All
+  Permanent Events` (fenced out by `EXCLUDED_SECTIONS`), and `All Upcoming Events`, with unclosed
+  `<tr>` tags between data rows (`html.ts` now terminates unclosed `<tr>` rows at the next `<tr>` or
+  section/table close). Inside `Details`, dates sit after `Availability:` or `Date Start:`, and four
+  upcoming unlock rows state `Event Type: Permanent Gameplay` with no end date — `readDetailsTable`
+  skips `Permanent Gameplay` / `Permanent Events` rows so permanent modes do not linger indefinitely
+  with `endsAt: null`, yielding 4 ongoing and 8 upcoming limited/story events at day precision.
+- **Banners (`648087`).** Uses the same `Banner | Details` shape under `All Current Banners` and
+  `All Upcoming Banners`. Current limited banners print `Dec. 14, 2026 - Jan. 04, 2027, 11:59 AM
+  (Server Time)` (published at day precision because `(Server Time)` states no single UTC offset);
+  one-time and standard banners print `Availability: Permanent` and drop out naturally, yielding 2
+  current and 3 upcoming limited banners (`type: "banner"`) with featured characters/motives in
+  `summary`.
+- **Redeem codes (`642430`).** Six active launch codes under `All Active Redeem Codes`, where
+  `Rewards and Availability` cells append `<hr>` + a date range (`December 14 - 21, 2026 UTC+8` or
+  `December 14, 2026 - TBD`). `codes/game8.ts` splits that trailing `<hr>` availability segment out
+  of `reward` and records `expiresOn` when an end date is stated. Official web redemption is linked
+  at `https://silverpalace.elementagames.com/special/gift`.
 
 ---
 
@@ -1011,8 +1039,10 @@ beside Genshin.
   code's own cell when they share one (Wuthering Waves, P5X).
 - **Expiry stays null.** The pages print "Expires TBA" or a date range without a year, and a guessed
   year would be a fabricated date.
-- **Umamusume.** The page currently states "No Publicly Released Codes Yet", which is what lets its
-  empty read be stored (`statesNoEvents`). A changed page still fails the gate.
+- **Umamusume.** When no code is active, the page states "No Publicly Released Codes Yet" or "There
+  are currently no active redeem codes available" above its `Past Redeem Codes` archive (pinned
+  `2026-12-14` after `Grandmasters1201` moved under `<h3>Past Redeem Codes</h3>`), which lets its empty
+  read be stored (`statesNoEvents`). A changed page still fails the gate.
 - **Spot-checked against the live pages:** Star Rail's six codes, WUTHERINGGIFT, Endfield's
   ENDFIELDSTEAM / ENDFIELDGIFT / ENDFIELD4PC, CZN's NIGHTMARECARNIVAL and P5X's WEBSTORE1YEAR.
 
@@ -1024,7 +1054,10 @@ which are not assessed yet.
 
 **Where to redeem** (`src/shared/redeem.ts`). Each game with a codes source shows its in-game route,
 taken from its Game8 page's "How to redeem" section. An official web page gets a button only when the
-page links one on the publisher's domain. Today that is Genshin, Star Rail and ZZZ on hoyoverse.com.
+page links one on the publisher's domain. Today that is Genshin, Star Rail and ZZZ on hoyoverse.com,
+Silver Palace on elementagames.com (added 2026-12-14 alongside `silverpalace-game8-codes`), and
+Umamusume on cygames.com (`webstore.cygames.com/en/serialcode/umamusume_en`, linked in Game8's iOS
+redemption section as of 2026-12-14).
 Chaos Zero Nightmare names an official coupon page without linking it, and no URL could be confirmed,
 so it shows the in-game route only.
 
@@ -1062,3 +1095,13 @@ Read in game by the owner the same day, it states times in UTC-7:
 
 The notice lives in the game, so no adapter can read it (AGENTS.md § Three constraints, and it is not
 a page we can fetch).
+
+**2026-12-14 update (`nikki-fandom-events` also lapsed, plus P5X audit).** Once Version 2.10's last
+dated rows on `nikki-fandom-events` ended on 2026-11-26, the wiki left all sixteen rows inside `Current
+Events` while `Upcoming Events` reads "There are no Events in this category." That yields zero active
+events with `statesNoEvents: false` and caused 36 consecutive failed refresh cycles (`BROKEN: 1`).
+`nikki-fandom-events` now carries `lapsed` alongside `nikki-fandom-mira-journey` so scheduled refreshes
+warn rather than fail and recover automatically if editors resume updating the wiki. The same
+2026-12-14 live audit found Persona 5: The Phantom X's Game8 pages (`532244` events, `532248` banners)
+have not added new rows since mid-October (their latest ended 2026-11-12, reported as `staleSources`);
+`megamitensei.fandom.com` has no P5X events schedule and `lufel.net` is a client-rendered web app.

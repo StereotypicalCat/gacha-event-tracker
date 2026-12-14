@@ -43,8 +43,8 @@ A web app that aggregates live and upcoming events across popular gacha games, p
 calendar, sorts them by end date or by what the reader is partway through, tracks day-by-day
 progress on events that repeat daily, and lets a user mark events completed.
 
-**Status: working app, refreshing itself on a schedule.** Schema, twelve parsers, twenty-five sources across
-twenty games, the full interface, offline support, a static server, a Docker image and CI all exist and
+**Status: working app, refreshing itself on a schedule.** Schema, twelve parsers, twenty-eight event sources and ten redeem-code sources across
+twenty-one games, the full interface, offline support, a static server, a Docker image and CI all exist and
 are tested. The refresh runner (`bun run refresh`) fetches, caches raw snapshots and rebuilds the
 feed; `.gitea/workflows/refresh.yml` runs it twice a day and commits only when a page actually
 changed. GitHub only needs to build and serve (deploying to GitHub Pages via
@@ -68,7 +68,7 @@ falling back to checked-in fixtures.
 
 | Layer | Choice |
 |---|---|
-| Runtime / server / bundler / test runner | Bun 1.3 (`Bun.serve`, `bun:sqlite`, `bun test`, `bun build`) |
+| Runtime / server / bundler / test runner | Bun 1.4 (`Bun.serve`, `bun:sqlite`, `bun test`, `bun build`) |
 | UI | React 19 + TypeScript (strict) + Tailwind |
 | Storage | SQLite via `bun:sqlite` (gitignored — `*.sqlite`) |
 | Validation | Zod — one schema module shared by server and client |
@@ -257,16 +257,21 @@ These come from how gacha games actually schedule things, and they cause most bu
   `confirmedDead`, and the reader sees it expired with "Confirmed expired in game, YYYY-MM-DD." Only
   "dead" exists; never add a check from a guess, a comment thread or a code's age, and never delete
   the code instead, because the source still owns the code, its reward and its link. A check whose
-  code the source has dropped is logged at build and pruned when convenient.
+  code the source has dropped is logged at build and pruned when convenient (as those three Genshin
+  checks were on 2026-12-14 once Game8 moved them to its expired table).
 
 ## Working on parsers
 
 - **Parsers are pure.** No network, no `Date.now()`, no randomness — time arrives as `ctx.now`.
   This is what makes fixture tests meaningful; a parser that reads the clock cannot be tested.
 - **Skip, never guess.** Every function in `dates.ts` returns `null` rather than inferring a missing
-  year, month, or end. `readColumnTable` drops a row it cannot date. An omitted event is a
-  recoverable disappointment; a confidently wrong date is the failure this product exists to prevent.
-- **Parsers are keyed by site, not game.** One `game8` parser serves nine sources and `fandom` five;
+  year, month, or end. `readColumnTable` drops a row it cannot date. Every parser also drops a row
+  whose stated end is on or before its start (`end <= start` — such as Game8's December 2026 HSR
+  New Year typo `12/23/2026 - 02/01/2026`), and `toAdapter` validates `GachaEvent` per source so any
+  schema-violating row rejects only that source at the refresh parse gate rather than crashing
+  `build-feed` and blocking every other game's snapshot commit. An omitted event is a recoverable
+  disappointment; a confidently wrong date is the failure this product exists to prevent.
+- **Parsers are keyed by site, not game.** One `game8` parser serves eleven event sources and `fandom` six;
   `wikigg`, `akwiki`, `bawiki`, `holodoriwiki`, `iopwiki`, `stellasorawiki` and `arustats` serve one
   each — `wikigg` and `akwiki` share a host family and have entirely different templates, and
   `bawiki`, `holodoriwiki` and `stellasorawiki` are all Miraheze wikis whose page templates have
@@ -279,10 +284,12 @@ These come from how gacha games actually schedule things, and they cause most bu
 - **A source may publish more than one region's schedule.** Arknights' wiki lists CN and Global on
   every row, five months apart. Publish the one our readers are on and skip the row that lacks it —
   a CN date on a Global calendar is a confidently wrong date, not a near miss.
-- **Game8 has no single template.** Eight shapes are known and a page may mix them: label/value
+- **Game8 has no single template.** Ten shapes are known and a page may mix them: label/value
   detail tables, column tables, image-grid schedules (unsupportable), combined label+range+blurb
-  cells, rowspan Start/End pairs, labelled `Start: … End: …` cells, `<hr>`-separated date pairs, and
-  two schedules laid side by side in one `<table>` under a spanning label row.
+  cells, rowspan Start/End pairs, labelled `Start: … End: …` cells, `<hr>`-separated date pairs,
+  two schedules laid side by side in one `<table>` under a spanning label row, an events-summary
+  block under `h4` headings, and two-column `Events | Details` / `Banner | Details` tables (which on
+  Silver Palace's events page also omit closing `</tr>` tags between rows).
   Full table in `docs/INGESTION.md`. Before assuming a new
   Game8 page will work, dump its structure and check **every** table — Endfield was written off as
   undatable on a pass that only inspected its `Duration` rows, and its real events were further
@@ -443,15 +450,11 @@ refreshing it is a manual run. Do not propose header shaping, a proxy or a robot
 `skipped_robots` outcome is only a warning and never touches the failure streak, so the source costs
 a warning line per cycle and nothing else.
 
-**CI moved to a Gitea runner on 2026-09-16, which is the first of those two options — and its result
-is not yet known.** A different address is exactly the variable this failure turns on, so the nine
-game8 sources may now refresh on schedule, or may not. Nothing here should be rewritten on the
-strength of that hope: the tense above stays past because the GitHub evidence is real and the Gitea
-evidence does not exist yet. Establish it the same way it was established before — let a cycle run,
-then read `git log` on `snapshots/` for which hosts actually landed — and only then update this
-section, `README.md` § Status, `docs/SOURCES.md` § Method and `docs/FEEDBACK.md`'s P0 row together.
-A single manual `--only` dispatch is enough to answer it for one source; note that `--dry-run`
-cannot, because it makes no requests at all by design.
+**CI moved to a Gitea runner on 2026-09-16, and game8.co serves it** (confirmed in `git log` on
+`snapshots/`, e.g. `39958fa`, and scheduled run 3222 on 2026-12-14). Unlike the GitHub Actions
+runner above, Gitea's address receives HTTP `200` on every `game8.co` event and redeem-code source,
+and Fandom's `api.php` sources refresh alongside them under `--assume-robots-on-403`. Keep the
+GitHub evidence above on record so a future runner move is re-measured rather than assumed.
 
 **A source that has lapsed is recorded, not repaired.** A wiki can keep answering `200` with an
 intact page whose editors simply stopped, and then every cycle parses to zero and is rejected. That is
@@ -469,8 +472,9 @@ Three limits keep this honest:
   of the entry.
 
 Never set it from code or on a guess. hololive Dreams carries it since 2026-10-14
-(docs/SOURCES.md § 16), and Infinity Nikki's Mira Journey since 2026-11-07 (docs/SOURCES.md § Infinity
-Nikki — Mira Journey).
+(docs/SOURCES.md § 16), Infinity Nikki's Mira Journey since 2026-11-07, and Infinity Nikki's main
+Fandom events page (`nikki-fandom-events`) since 2026-12-14 after its Current Events table stopped at
+Version 2.10 (docs/SOURCES.md § Infinity Nikki — Mira Journey).
 
 A source whose ToS forbids automated access does not get an adapter. Flag it and ask.
 
@@ -494,6 +498,8 @@ re-litigated each pass:
 | `nikke-…-international.fandom.com` | **Built** (2026-08-19), via `api.php` like Reverse: 1999 and FGO. Its `robots.txt` was read in a browser and is the standard Fandom file — see § Fandom below. Richest schedule of anything added in this pass: story events *and* dated pickup banners, with the reset clock evidenced on the page |
 | `infinity-nikki.fandom.com` | **Built** (2026-08-19), replacing the Game8 page for Infinity Nikki, which had been stale since August 2025. Same standard Fandom `robots.txt`. Published at **day precision**: the page states a wall clock and no zone for it — see § Fandom |
 | `genshin-impact.fandom.com` | **Built** (2026-09-12), via `api.php` like the other Fandom sources — see § Fandom below. Fifth Fandom template. Adds 11 events Game8 never listed; priority kept lower than Game8 to protect existing localStorage event IDs |
+| `zenless-zone-zero.fandom.com` (`page=Event`) | **Built** (2026-12-14), via `api.php` on the same host and standard Fandom `robots.txt` as `zzz-fandom-city-fund`, sharing the fifth Fandom template (`Event \| Duration \| Type(s)`). Added when `zzz-game8-events` went unupdated past the December 2026 patch transition; Game8 keeps `priority: 10` so existing IDs stay authoritative when Game8 updates |
+| `game8.co/games/Silver-Palace` | **Built** (2026-12-14, global launch day). Three pages: `archives/649867` (`All Events and Schedule`), `archives/648087` (`List of Banners`), and `archives/642430` (`Redeem Codes`, with official redemption at `silverpalace.elementagames.com/special/gift`). Cost unclosed-`<tr>` support in `html.ts`, a `Details`-column reader in `game8.ts` skipping `Event Type: Permanent Gameplay`/`Permanent Events`, and `<hr>` availability splitting in `codes/game8.ts` |
 | `infinitynikki.miraheze.org` | **Declined.** Exists and serves `robots.txt`, but the wiki is abandoned — front page last edited 11 February 2025 and `/wiki/Events` returns a permission error. Checked as a replacement for the stale Infinity Nikki Game8 page |
 | `prydwen.gg/infinity-nikki` | **Declined.** 404 — prydwen does not cover Infinity Nikki |
 | `grayravens.com` (Punishing: Gray Raven) | **Declined.** Conduct is fine; the data is not. The whole 626 KB `/wiki/Events` page contains exactly one date range, written as prose, one event per six-week patch |
