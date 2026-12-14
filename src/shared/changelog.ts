@@ -51,6 +51,14 @@ export const KIND_LABEL: Record<Entry["kind"], string> = {
 
 export const ENTRIES: Entry[] = [
   {
+    id: "silverpalace-launch-window-end",
+    date: "2026-12-14",
+    kind: "fix",
+    title: "Silver Palace's launch story events and Starlight Gleaning now end at the right time",
+    body: "Burned to Cinders and The Resurrection Mystery ended about 19 hours early, and Starlight Gleaning five hours late. All three close at 2027/01/25 05:59:59 UTC+8, as the game's own notice says.",
+    ref: "8fcd566",
+  },
+  {
     id: "silverpalace-monthly-shop",
     date: "2026-12-14",
     kind: "games",
