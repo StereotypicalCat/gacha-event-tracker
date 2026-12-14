@@ -392,6 +392,22 @@ const SOURCES: SourceSpec[] = [
     url: "https://game8.co/games/Zenless-Zone-Zero/archives/435687",
     parserId: "game8",
   },
+  {
+    id: "wwm-game8-events",
+    game: "wwm",
+    // Game8's "List of Events and Seasons" for Where Winds Meet: an `Ongoing
+    // Season` table (`Season Duration: October 15, 2026 – January 7, 2027`) and
+    // `List of Ongoing Events` (`Event | Details`, each `Event Duration: …`, an
+    // <hr>, then a one-line blurb). The ongoing rows print no year anywhere,
+    // so this one source opts into `yearlessNear` (owner, 2026-12-14; docs/
+    // INGESTION.md). Previous seasons and events are fenced off by heading.
+    // Checked 2026-12-14: game8.co/robots.txt permits it via `RobotsCache` with
+    // the runner's User-Agent, HTTP 200. whereguildsmeet.org (Vercel challenge)
+    // and the wikis were assessed and declined: docs/SOURCES.md § 20.
+    url: "https://game8.co/games/Where-Winds-Meet/archives/568663",
+    parserId: "game8",
+    yearlessNear: true,
+  },
 ];
 
 function toAdapter(spec: SourceSpec): Adapter {

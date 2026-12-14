@@ -82,6 +82,7 @@ const CASES: Array<{ adapter: Adapter; fixture: string; now?: string }> = [
   // Silver Palace Game8 events and banners (`Events | Details` and `Banner | Details`).
   { adapter: adapter("silverpalace-game8-events"), fixture: "fixtures/silverpalace/game8-events-2026-12-14", now: "2026-12-14T00:00:00.000Z" },
   { adapter: adapter("silverpalace-game8-banners"), fixture: "fixtures/silverpalace/game8-banners-2026-12-14", now: "2026-12-14T00:00:00.000Z" },
+  { adapter: adapter("wwm-game8-events"), fixture: "fixtures/wwm/game8-events-2026-12-14", now: "2026-12-14T00:00:00.000Z" },
   { adapter: adapter("zzz-game8-banners"), fixture: "fixtures/zzz/game8-banners-2026-12-14", now: "2026-12-14T00:00:00.000Z" },
   // Endfield's upgraded 2x2 dated image grid and CZN's per-character Duration rows.
   { adapter: adapter("endfield-game8-events"), fixture: "fixtures/endfield/game8-events-2026-12-14", now: "2026-12-14T00:00:00.000Z" },
@@ -2280,5 +2281,31 @@ describe("Game8 additional sub-shapes (Aptitude Showcase, per-character Duration
     // Paired via titleExtends rather than duplicated; wiki.gg wins on priority/confidence.
     expect(titles).toContain("Roaming Wilderpaw");
     expect(titles).not.toContain("Roaming Wilderpaw Sign-In");
+  });
+});
+
+describe("Where Winds Meet (Game8 events and seasons, year-less ranges by opt-in)", () => {
+  const fixture = "fixtures/wwm/game8-events-2026-12-14";
+  const now = "2026-12-14T00:00:00.000Z";
+
+  test("reads the season and every datable ongoing event, with its blurb", async () => {
+    const events = await runAdapter(adapter("wwm-game8-events"), fixture, now);
+    expect(events).toHaveLength(17);
+    const season = events.find((e) => e.title === "Season 5: Ever Aflame")!;
+    expect([season.startsAt, season.endsAt]).toEqual(["2026-10-15T00:00:00.000Z", "2027-01-07T00:00:00.000Z"]);
+    // Year-less, across New Year: "December 18 - January 1".
+    const skiff = events.find((e) => e.title === "Skiff to Jiangnan")!;
+    expect([skiff.startsAt, skiff.endsAt]).toEqual(["2026-12-18T00:00:00.000Z", "2027-01-01T00:00:00.000Z"]);
+    expect(skiff.summary).toBe("Log in for 7 days to receive various rewards such as Lingering Melody and Resonating Melody.");
+    expect(events.find((e) => e.title === "Your Legend Resounds")?.endsAt).toBe("2027-01-29T00:00:00.000Z");
+  });
+
+  test("an inverted range and a release with no end are dropped, and nothing previous leaks in", async () => {
+    const titles = (await runAdapter(adapter("wwm-game8-events"), fixture, now)).map((e) => e.title);
+    // Game8 printed "September 23, 2026 - January 6, 2026": a typo, not a date to guess at.
+    expect(titles).not.toContain("Escape from Windkov");
+    expect(titles).not.toContain("Campaign Heroes Compendium");
+    expect(titles).not.toContain("Season 4: Forged Ahead");
+    expect(titles).not.toContain("Spirit of the Grove");
   });
 });

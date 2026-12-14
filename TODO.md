@@ -45,6 +45,9 @@ note only says where to start.
 
 ## Open items
 
+- [ ] **Confirm Where Winds Meet's daily reset in game** (added 2026-12-14 as one worldwide reset at
+  21:00 UTC — 05:00 on a UTC+8 server day — from launch-era reset guides, not an official source). If
+  it differs, update `GAMES.wwm` and the table in `docs/DATA-MODEL.md`.
 - [ ] **Confirm Silver Palace's daily server reset clock in game** (added 2026-12-14 using the
   regional `04:00` default in `src/shared/games.ts`; Game-Time-Master did not yet list Silver Palace
   on launch week). If its server offset or reset hour differs, update `GAMES.silverpalace` and the

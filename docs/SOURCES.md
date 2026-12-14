@@ -919,6 +919,41 @@ passed. A `fetched` with more than zero events means the wiki is back.
 
 **Reuse:** Endfield's wiki.gg source can copy the entry shape (title, stated link, evidence); whether it shares this reader is its own call, as wiki.gg's markup differs.
 
+## 20. Where Winds Meet — BUILT 2026-12-14 on Game8, with an owner-granted year rule
+
+Three candidates, each fetched once with the runner's User-Agent through `RobotsCache`:
+
+- **Game8, "List of Events and Seasons" (`https://game8.co/games/Where-Winds-Meet/archives/568663`)
+  — the only usable one, and it stops at our date rule.** Permitted by `game8.co/robots.txt`, HTTP
+  200, and actively maintained: `Ongoing Season` (`Season 5: Ever Aflame`, `Season Duration: October
+  15, 2026 – January 7, 2027`), `List of Ongoing Events` (19 rows, `Event | Details`), then the
+  previous seasons and 99 previous events. Each event's Details cell reads `Event Duration: December
+  18 - January 1`, an `<hr>`, then a one-line blurb — a good summary. But **the ongoing rows state no
+  year**, while the previous rows do (`October 29 - November 14, 2026`). `parseMonthDayRange` returns
+  null for a range with no year by design (`docs/INGESTION.md` § year inference: "Dates without a
+  year… Unsupportable"), so `game8Parser` yields 0 events. Only the season row is datable as
+  printed. Two small parser gaps would also need closing: `DETAILS_DATE` knows `Availability:` and
+  `Date Start:` but not `Event Duration:`, and the date slice must stop at the `<hr>`. The list also
+  keeps rows that have ended (`Swallow's Offer`, `November 13 - December 10`, on 2026-12-14), which
+  `liveCount` and the client already handle.
+- **`www.whereguildsmeet.org/events/game` — permitted, unreachable.** The owner read its robots.txt
+  in a browser on 2026-12-14: `User-Agent: *` has `Allow: /` and disallows only account, admin,
+  `/api/` (except a few named paths), `/events/new` and `/events/*/manage`, so `/events/game` is
+  allowed. But both robots.txt and the page answer our client with HTTP 429 and a "Vercel Security
+  Checkpoint" JavaScript challenge, which only a browser passes. Declined: getting past it would
+  mean impersonating a browser (§ Scraping conduct).
+- **`wherewindsmeet.wiki.gg`** — robots.txt answers 200, but `/wiki/Events` is a 404 (no article).
+  **Fandom** (`wherewindsmeet.fandom.com`) answers robots.txt with the usual 403 challenge; no owner
+  reading is on record for that host, and no maintained events page was found, so it was not fetched.
+
+**Built.** The owner allowed a narrow year rule for this one table on 2026-12-14: `wwm-game8-events`
+sets `yearlessNear`, which dates a bare `Month D - Month D` to the year nearest the build, crossing
+New Year when the end month is earlier, never a year starting over 60 days ahead, and no span over 120
+days (`docs/INGESTION.md`). On 2026-12-14 the page yielded the season and 16 of its 18 ongoing rows:
+`Escape from Windkov` printed an inverted range (`September 23, 2026 - January 6, 2026`) and
+`Campaign Heroes Compendium` a release with no end, and both are dropped rather than guessed. The game
+is registered as `wwm`, on one worldwide 21:00 UTC reset pending the owner's in-game check.
+
 ## What every one of these costs, beyond the source
 
 Adding a game is never only a `SOURCES` entry:
