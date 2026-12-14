@@ -52,6 +52,7 @@ const INCLUDED_SECTIONS = [
   // nothing.
   /list of (all )?banners/i,
   /current banners/i,
+  /upcoming banners/i,
   // Wuthering Waves follows its listing tables with a block that repeats every
   // live event as its own sub-section — the shape Persona 5 uses, and the only
   // place on the page the blurbs live. The heading names a version
@@ -106,6 +107,7 @@ interface Candidate {
   summary: string | null;
   start: ParsedInstant;
   end: ParsedInstant | null;
+  type?: EventType;
 }
 
 export function parseGame8EventsPage(
@@ -171,6 +173,12 @@ export function parseGame8EventsPage(
       continue;
     }
 
+    const fromDetails = readDetailsTable(node.rows);
+    if (fromDetails.length > 0) {
+      candidates.push(...fromDetails);
+      continue;
+    }
+
     if (currentTitle === null) continue;
     const dates = readLabelledDates(node.pairs);
     if (dates === null) continue;
@@ -187,7 +195,11 @@ export function parseGame8EventsPage(
     currentTitle = null;
   }
 
-  return dedupe(candidates.map((c) => toEvent(c, ctx)));
+  return dedupe(
+    candidates
+      .filter((c) => c.end === null || c.end.iso > c.start.iso)
+      .map((c) => toEvent(c, ctx)),
+  );
 }
 
 /**
@@ -300,6 +312,91 @@ function columnLayout(header: string[] | undefined): ColumnLayout | null {
     rangeIdx,
     summaryIdx: header.findIndex((h) => COL_SUMMARY.test(h)),
   };
+}
+
+const DETAILS_COL = /^(event )?details$/i;
+const DETAILS_DATE =
+  /\b(?:Availability|Date Start)\s*:\s*([\s\S]*?)(?=\b(?:Requirements|Rewards|Event Type|(?:5-Star\s+)?Characters?|(?:5-Star\s+)?Motives?)\s*:|$)/i;
+const DETAILS_PERMANENT_TYPE =
+  /\bEvent Type\s*:\s*Permanent\s+(?:Gameplay|Events?)\b/i;
+const DETAILS_EVENT_TYPE =
+  /\bEvent Type\s*:\s*(Story Quest|Limited-Time Events?)\b\s*([\s\S]*)$/i;
+const DETAILS_FEATURED =
+  /\b((?:5-Star\s+)?(?:Characters?|Motives?))\s*:\s*([\s\S]+)$/i;
+
+/**
+ * Shape 5: two-column `Events | Details` or `Banner | Details` tables where
+ * structured fields (`Availability:`, `Date Start:`, `Event Type:`, featured
+ * `Characters:` / `Motives:`, and trailing prose) share the `Details` cell.
+ */
+function readDetailsTable(rows: string[][]): Candidate[] {
+  const fromFirst = readDetailsUnder(rows, 0);
+  return fromFirst.length > 0 ? fromFirst : readDetailsUnder(rows, 1);
+}
+
+function readDetailsUnder(rows: string[][], headerIdx: number): Candidate[] {
+  if (rows.length < headerIdx + 2) return [];
+  const header = rows[headerIdx];
+  if (header === undefined) return [];
+  if (header.some((h) => COL_RANGE.test(h))) return [];
+
+  const titleIdx = header.findIndex((h) => COL_TITLE.test(h));
+  const detailsIdx = header.findIndex((h) => DETAILS_COL.test(h));
+  if (titleIdx === -1 || detailsIdx === -1 || titleIdx === detailsIdx) {
+    return [];
+  }
+
+  const titleHeader = (header[titleIdx] ?? "").trim().toLowerCase();
+  const isBannerTable = /\bbanners?\b/i.test(titleHeader);
+  const out: Candidate[] = [];
+
+  for (const row of rows.slice(headerIdx + 1)) {
+    const title = row[titleIdx]?.trim();
+    const details = row[detailsIdx]?.trim();
+    if (!title || !details) continue;
+    if (title.toLowerCase() === titleHeader) continue;
+    if (DETAILS_PERMANENT_TYPE.test(details)) continue;
+
+    const dateSlice = DETAILS_DATE.exec(details)?.[1]?.trim();
+    if (!dateSlice) continue;
+    const range = parseRange(dateSlice);
+    if (range === null) continue;
+
+    let type: EventType | undefined;
+    let summary: string | null = null;
+
+    if (isBannerTable) {
+      const inferred = inferType(title);
+      type = inferred === "rerun" ? "rerun" : "banner";
+      const featured = DETAILS_FEATURED.exec(details);
+      if (featured?.[1] && featured[2]) {
+        summary = `${featured[1].trim()}: ${featured[2].trim()}`.slice(0, 500);
+      }
+    } else {
+      const typeMatch = DETAILS_EVENT_TYPE.exec(details);
+      const statedKind = typeMatch?.[1] ?? "";
+      const prose = typeMatch?.[2]?.trim() ?? "";
+      if (prose.length > 0 && !isRequirementOnly(prose)) {
+        summary = prose.slice(0, 500);
+      }
+      const inferred = inferType(title);
+      if (inferred !== "other") {
+        type = inferred;
+      } else if (/^story quest$/i.test(statedKind)) {
+        type = "story";
+      }
+    }
+
+    out.push({
+      title,
+      summary,
+      start: range.start,
+      end: range.end,
+      ...(type !== undefined ? { type } : {}),
+    });
+  }
+
+  return out;
 }
 
 /**
@@ -443,7 +540,7 @@ export function inferType(title: string): EventType {
   if (/\b(banner|wish|warp|convene|gacha|summon(?:ing)?)\b/.test(t)) {
     return "banner";
   }
-  if (/\b(login|log-in|sign-in|check-in|daily bonus)\b/.test(t)) return "login";
+  if (/\b(login|log-in|sign[- ]in|check-in|daily bonus)\b/.test(t)) return "login";
   if (/\b(challenge|trial|onslaught|abyss|tower|test runs?|clash|combat)\b/.test(t))
     return "challenge";
   if (/\b(shop|exchange|store)\b/.test(t)) return "shop";
@@ -480,7 +577,7 @@ function toEvent(c: Candidate, ctx: ParseContext): GachaEvent {
     game: ctx.game,
     title,
     ...(/^Battle Pass\s*-/i.test(c.title) ? { classification: { activity: "battle-pass" as const, family: "battle-pass" } } : {}),
-    type: inferType(title),
+    type: c.type ?? inferType(title),
     summary: c.summary,
     startsAt: c.start.iso,
     startPrecision: c.start.precision,

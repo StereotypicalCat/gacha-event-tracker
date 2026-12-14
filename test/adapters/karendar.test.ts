@@ -129,4 +129,31 @@ describe("Karendar parser (Punishing: Gray Raven)", () => {
     expect(overclock?.startsAt).toBe("2026-09-29T10:00:00.000Z");
     expect(overclock?.endsAt).toBe("2026-11-04T05:00:00.000Z");
   });
+
+  test("skips a card whose end timestamp is on or before its start", () => {
+    const html = `
+      <section id="ongoing">
+        <article class="card">
+          <h3><a href="/e/1">Inverted Typo</a></h3>
+          <dl>
+            <dt>Start</dt><dd>Wed, 23 Dec 2026, 05:00 UTC</dd>
+            <dt>End</dt><dd>Sun, 01 Feb 2026, 05:00 UTC</dd>
+          </dl>
+        </article>
+        <article class="card">
+          <h3><a href="/e/2">Valid Sibling</a></h3>
+          <dl>
+            <dt>Start</dt><dd>Wed, 23 Dec 2026, 05:00 UTC</dd>
+            <dt>End</dt><dd>Mon, 01 Feb 2027, 05:00 UTC</dd>
+          </dl>
+        </article>
+      </section>`;
+    const events = karendarParser.parse(html, {
+      game: "pgr",
+      sourceId: "pgr-karendar-events",
+      sourceUrl: "https://karendar.com",
+      now: NOW,
+    });
+    expect(events.map((e) => e.title)).toEqual(["Valid Sibling"]);
+  });
 });

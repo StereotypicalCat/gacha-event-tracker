@@ -900,7 +900,15 @@ function parseGenshinEvents(
  * on the live page carries one.
  */
 function genshinTitle(cell: string): string | null {
-  const raw = text(cell).trim();
+  // When an uploaded banner image is still missing, MediaWiki renders a red
+  // `Special:Upload` link with `<span class="... mw-broken-media">File:…png</span>`
+  // above the `<br />` caption. Strip broken-media placeholders so only the
+  // caption text survives.
+  const withoutBrokenMedia = cell.replace(
+    /<span\b[^>]*\bmw-broken-media\b[^>]*>[\s\S]*?<\/span>/gi,
+    " ",
+  );
+  const raw = text(withoutBrokenMedia).trim();
   if (raw.length === 0) return null;
 
   // `Overflowing Abundance 2026-09-14` — this wiki gives each run of a

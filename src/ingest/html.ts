@@ -133,9 +133,12 @@ function readTable(body: string): TableNode {
     pairs.push({ label: text(m[1] ?? ""), value: text(m[2] ?? "") });
   }
 
-  // Row/cell grid, for column-oriented tables.
+  // Row/cell grid, for column-oriented tables. HTML permits omitting `</tr>`
+  // before the next `<tr>` or section/table close, and some Game8 articles do.
   const rows: string[][] = [];
-  for (const tr of body.matchAll(/<tr\b[^>]*>([\s\S]*?)<\/tr>/gi)) {
+  for (const tr of body.matchAll(
+    /<tr\b[^>]*>([\s\S]*?)(?:<\/tr>|(?=<tr\b|<\/(?:tbody|thead|tfoot)\b|$))/gi,
+  )) {
     const cells: string[] = [];
     for (const cell of (tr[1] ?? "").matchAll(
       /<t([dh])\b[^>]*>([\s\S]*?)<\/t\1>/gi,

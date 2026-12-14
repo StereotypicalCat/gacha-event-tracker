@@ -116,6 +116,7 @@ export function parseKarendarEventsPage(
       const endInstant = isIndefinite
         ? null
         : parseWeekdayDayMonthYearUtc(endRaw);
+      if (endInstant !== null && endInstant.iso <= startInstant.iso) continue;
 
       const tagMatches = [
         ...article.matchAll(

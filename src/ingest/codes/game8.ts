@@ -1,4 +1,5 @@
 import { text, decodeEntities } from "../html.ts";
+import { parseFullRange, parseMonthDayRange, parseMonthDayYear } from "../dates.ts";
 import type { ParseContext } from "../adapters/types.ts";
 import type { RedeemCode } from "../../shared/codes.ts";
 function parseLatest(
@@ -159,6 +160,52 @@ function isExtraCodeHeading(title: string): boolean {
   return !/\bexpired\b/i.test(title) && EXTRA_CODE_HEADING.test(title);
 }
 
+const SAME_MONTH_CODE_RANGE =
+  /^([A-Za-z]+\.?)\s+\d{1,2}\s*[-–—]\s*(\d{1,2}),\s*(\d{4})\b/;
+const OPEN_CODE_RANGE =
+  /^[A-Za-z]+\.?\s+\d{1,2},\s*\d{4}\s*[-–—]\s*(?:TBD|TBA|Permanent|Ongoing)\b/i;
+
+function splitTrailingAvailability(
+  cellHtml: string,
+  nowIso: string,
+): { rewardHtml: string; expired: boolean; expiresOn?: string } {
+  const hrs = [...cellHtml.matchAll(/<hr\b[^>]*>/gi)];
+  const lastHr = hrs.at(-1);
+  if (!lastHr || lastHr.index === undefined) {
+    return { rewardHtml: cellHtml, expired: false };
+  }
+  const rewardHtml = cellHtml.slice(0, lastHr.index);
+  const tail = text(cellHtml.slice(lastHr.index + lastHr[0].length));
+
+  if (OPEN_CODE_RANGE.test(tail)) {
+    return { rewardHtml, expired: false };
+  }
+
+  let endDayIso: string | null = null;
+  const sameMonth = SAME_MONTH_CODE_RANGE.exec(tail);
+  if (sameMonth?.[1] && sameMonth[2] && sameMonth[3]) {
+    endDayIso =
+      parseMonthDayYear(`${sameMonth[1]} ${sameMonth[2]}, ${sameMonth[3]}`)
+        ?.iso ?? null;
+  } else if (/^[A-Za-z]+\.?\s+\d{1,2}/.test(tail)) {
+    const range = parseFullRange(tail) ?? parseMonthDayRange(tail);
+    if (range !== null && range.end.iso >= range.start.iso) {
+      endDayIso = range.end.iso;
+    }
+  }
+
+  if (endDayIso === null) {
+    return { rewardHtml: cellHtml, expired: false };
+  }
+
+  const nowMs = Date.parse(nowIso);
+  const endDayMs = Date.parse(endDayIso);
+  if (Number.isFinite(nowMs) && nowMs >= endDayMs + 2 * 86_400_000) {
+    return { rewardHtml, expired: true };
+  }
+  return { rewardHtml, expired: false, expiresOn: endDayIso.slice(0, 10) };
+}
+
 function readCodeTables(
   sectionHtml: string,
   ctx: ParseContext,
@@ -173,7 +220,9 @@ function readCodeTables(
     if (/\bexpired\b/i.test(tableText)) continue;
     if (options.skipCn && /\b(?:CN|Chinese)\s+Codes?\b/i.test(tableText))
       continue;
-    for (const tr of table[1]!.matchAll(/<tr\b[^>]*>([\s\S]*?)<\/tr>/gi)) {
+    for (const tr of table[1]!.matchAll(
+      /<tr\b[^>]*>([\s\S]*?)(?:<\/tr>|(?=<tr\b|<\/(?:tbody|thead|tfoot)\b|$))/gi,
+    )) {
       const cells = [...tr[1]!.matchAll(/<td\b[^>]*>([\s\S]*?)<\/td>/gi)].map(
         (c) => c[1]!,
       );
@@ -188,9 +237,18 @@ function readCodeTables(
       if (!code || code.length > 100) throw new Error("Invalid code text");
       const others = cells.filter((_, i) => i !== at);
       // A date column (P5X's "Date Added") is not the reward.
-      const rewardCells = others.filter(
+      const rawRewardCells = others.filter(
         (c) => !/^\s*\d{2}\/\d{2}\/\d{4}\s*$/.test(text(c)),
       );
+      let rowExpired = false;
+      let rowExpiresOn: string | undefined;
+      const rewardCells = rawRewardCells.map((c) => {
+        const split = splitTrailingAvailability(c, ctx.now);
+        if (split.expired) rowExpired = true;
+        if (split.expiresOn !== undefined) rowExpiresOn = split.expiresOn;
+        return split.rewardHtml;
+      });
+      if (rowExpired) continue;
       const reward = rewardCells.length
         ? rewardCells.map((c) => text(c)).join(" ")
         : text(cells[at]!)
@@ -208,6 +266,7 @@ function readCodeTables(
         code,
         reward: tidy || null,
         expiresAt: null,
+        ...(rowExpiresOn !== undefined ? { expiresOn: rowExpiresOn } : {}),
         sourceUrl: ctx.sourceUrl,
       });
     }
@@ -215,9 +274,10 @@ function readCodeTables(
   return out;
 }
 
-function readExtraSectionTables(
+function readSectionTables(
   sectionHtml: string,
   ctx: ParseContext,
+  options: { skipCn?: boolean } = {},
 ): Omit<RedeemCode, "firstObservedAt">[] {
   const parts = sectionHtml.split(/(?=<h3\b)/i);
   const out: Omit<RedeemCode, "firstObservedAt">[] = [];
@@ -225,9 +285,10 @@ function readExtraSectionTables(
     const h3 = /^<h3\b[^>]*>([\s\S]*?)<\/h3>/i.exec(part);
     if (h3) {
       const title = text(h3[1]!);
-      if (/\b(?:expired|CN|Chinese)\b/i.test(title)) continue;
+      if (/\b(?:past|expired|previous)\b/i.test(title)) continue;
+      if (options.skipCn && /\b(?:CN|Chinese)\b/i.test(title)) continue;
     }
-    out.push(...readCodeTables(part, ctx, { skipCn: true }));
+    out.push(...readCodeTables(part, ctx, options));
   }
   return out;
 }
@@ -262,7 +323,7 @@ export function parseGame8CodeTable(
     end = after.search(found[1] === "2" ? /<h2\b/i : /<h[23]\b/i),
     section = end < 0 ? after : after.slice(0, end);
   const codes = new Map<string, Omit<RedeemCode, "firstObservedAt">>();
-  for (const code of readCodeTables(section, ctx)) {
+  for (const code of readSectionTables(section, ctx)) {
     codes.set(code.id, code);
   }
 
@@ -276,7 +337,7 @@ export function parseGame8CodeTable(
       extraEnd < 0 ? extraAfter : extraAfter.slice(0, extraEnd);
     const expiry = parseSectionExpiry(text(extraSection), ctx.now);
     if (expiry.status === "expired") continue;
-    for (const code of readExtraSectionTables(extraSection, ctx)) {
+    for (const code of readSectionTables(extraSection, ctx, { skipCn: true })) {
       const withExpiry: Omit<RedeemCode, "firstObservedAt"> = {
         ...code,
         expiresAt: expiry.expiresAt,
