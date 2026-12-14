@@ -54,9 +54,9 @@ export const ENTRIES: Entry[] = [
     id: "new-version-reloads-tabs",
     date: "2026-12-14",
     kind: "fix",
-    title: "New versions now load on their own",
-    body: "An open tab now reloads into a new version as soon as it arrives, instead of waiting for you to tap Reload. Your marks and progress are kept; only your place on the page and any half-typed form are lost.",
-    ref: "eb3afd3",
+    title: "A page that could not open now recovers on its own",
+    body: "If Event Clock could not open, it now reloads by itself as soon as a fixed version arrives. A working page is never reloaded under you: it still offers the new version for you to load when ready.",
+    ref: "4ecab17",
   },
   {
     id: "silverpalace-daily-chores",
