@@ -1,37 +1,54 @@
 # TODO
 
-## Handoff — state on 2026-10-16
+## Handoff — state on 2026-12-14
 
 For an agent picking this up with no prior conversation. Everything below is in the repo; this
 note only says where to start.
 
-- **Done today, all on `main` and pushed:** the owner's "usual repeatable events" request, in three
-  sub-projects — built-in weekly/monthly routines with per-item tracking
-  ([spec](docs/superpowers/specs/2026-10-14-built-in-routines-design.md)), every-N-days cycles for
-  tasks and built-ins ([spec](docs/superpowers/specs/2026-10-16-cycle-routines-design.md)), and
-  battle pass windows as feed events ([spec](docs/superpowers/specs/2026-10-16-pass-windows-design.md),
-  see its § Outcome). Plans are beside them in `docs/superpowers/plans/`. The redesign attempt is uncommitted and was rejected for substantial markup divergence.
-  **Start with [the replacement-agent handoff](docs/handoffs/2026-10-16-redesign-fidelity-handoff.md).**
-  The existing plan/ledger contain superseded completion claims; no extra branch/worktree.
-- **Redesign rejected for markup divergence; presentation correction pending.** See docs/design-reviews/2026-10-16-redesign-implementation.md.
-  The assigned follow-up is to faithfully port the approved markup and finish the redesign.
-  Unrelated open items below remain separate.
-  The ones that need the owner in the game first are marked as checks.
+- **Start with [`handoff.md`](handoff.md)** (also archived at
+  [`docs/handoffs/2026-12-14-post-deploy-silverpalace-zzz-handoff.md`](docs/handoffs/2026-12-14-post-deploy-silverpalace-zzz-handoff.md))
+  and the technical spec for the pending post-deploy fixes at
+  [`docs/superpowers/specs/2026-12-14-post-deploy-fixes-design.md`](docs/superpowers/specs/2026-12-14-post-deploy-fixes-design.md).
+- **Done on 2026-12-14, all on `main` (`824c2ac2`), pushed to `origin` and live:**
+  - Added **Silver Palace** (`silverpalace` `GameId`, `silverpalace-game8-events`,
+    `silverpalace-game8-banners`, `silverpalace-game8-codes`, and Elementa redemption guide).
+  - Fixed the scheduled refresh crash on inverted date ranges (`end <= start`, e.g. Game8's HSR
+    `12/23/2026 - 02/01/2026` New Year typo) and isolated per-source Zod validation in `toAdapter`.
+  - Added `zzz-fandom-events` (`zenless-zone-zero.fandom.com` `/wiki/Event`) so ZZZ events continue
+    updating while Game8's ZZZ HTML tables lag behind its HTTP-`403`-gated `api/calendars/59.json`.
+  - Marked `nikki-fandom-events` `lapsed` (clearing 36 failed refresh cycles), updated Umamusume
+    empty-code detection + Cygames Webstore redemption link, pruned 3 retired Genshin `CODE_CHECKS`,
+    bumped Bun to `1.4` + npm dependencies, and added 3 Game8 table sub-shapes (HSR
+    `Aptitude Showcase`, CZN `<Subject> Duration` `to` ranges, and Endfield's dated 1.7 image grid).
+- **Post-deploy fixes, done later on 2026-12-14** (reported by the owner after checking the live
+  site; [spec](docs/superpowers/specs/2026-12-14-post-deploy-fixes-design.md)): existing v2 saves now
+  adopt games added after them (Silver Palace arrives under Settings → Other games); Data & sources
+  names each source's schedule, links the readable wiki page and counts only current rows; Game8's
+  ZZZ banner page is a source; Fandom and Game8 copies keep each other's description when they fuse;
+  and Genshin and ZZZ Fandom rows take their in-game description and exact end from their own
+  articles. Open-ended `– TBA` rows on ZZZ's Fandom table stay excluded (owner's choice).
 - **How the owner works** (their standing instructions, also in their personal Claude settings):
   once they approve a design, carry it through spec → plan → execution with no extra review stops,
   and report the decisions made at the end. Built-in figures are verified by the owner in game
   before they are relied on (§ the "Confirmed in game" rule in `src/shared/routines.ts`); the
   owner chose on 2026-10-16 to merge the cycle built-ins ahead of their checks and keep the checks
-  here. Ask before anything outward-facing; push to `origin` (Gitea) only.
-- **Practical notes from this session:** the `adapter-author` agent (`.claude/agents/`) adds one
+  here. Ask before anything outward-facing; push to `origin` (Gitea) only, and never commit or
+  touch files you did not author (e.g. untracked `.log` files in the repo root).
+- **Practical notes:** the `adapter-author` agent (`.claude/agents/`) adds one
   source per run and correctly stops when a host's `robots.txt` answers Fandom's challenge (403) —
   the owner then reads the file in a browser and the reading is recorded in the source's comment
   (AGENTS.md § Scraping conduct); scheduled refreshes run with `--assume-robots-on-403` for every
-  host. endfield.wiki.gg disallows `/api.php` for `*`, so only its `/wiki/` pages are open. A
-  fresh worktree needs `bun install` and a copy of `public/data/` (AGENTS.md § Looking at the
+  host. endfield.wiki.gg disallows `/api.php` for `*`, so only its `/wiki/` pages are open. Game8's
+  `api/calendars/<id>.json` endpoints return HTTP `403` to direct crawler requests (`docs/SOURCES.md`).
+  A fresh worktree needs `bun install` and a copy of `public/data/` (AGENTS.md § Looking at the
   built app).
 
 ## Open items
+
+- [ ] **Confirm Silver Palace's daily server reset clock in game** (added 2026-12-14 using the
+  regional `04:00` default in `src/shared/games.ts`; Game-Time-Master did not yet list Silver Palace
+  on launch week). If its server offset or reset hour differs, update `GAMES.silverpalace` and the
+  table in `docs/DATA-MODEL.md`.
 
 - [ ] **Redesign Settings → Your own events and games** (owner, 2026-10-17: “the split-up from
   the mockup is nice, but I guess it needs a bigger design”). Deferred on purpose: it works as well
