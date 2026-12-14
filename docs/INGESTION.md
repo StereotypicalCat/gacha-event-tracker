@@ -271,10 +271,13 @@ Game8 uses at least seven page templates, a game's page may use any of them, and
 several:
 
 1. **Label/value detail tables** — `Event Start` / `Event End` rows under a per-event `h3`, full
-   dates with year. *(Genshin Impact)*
+   dates with year *(Genshin Impact)*, or multiple `<Subject> Duration` rows sharing one table under a
+   group `h3` with `to`-separated dates *(Chaos Zero Nightmare's `Virtual Tactical Simulation`)*.
 2. **Column tables** — `Event | Duration | Event Details | Rewards`, one row per event, under a
    section heading. *(Neverness to Everness)*
-3. **Image-grid schedules** — a bare `MM/DD`, no year, no end date. **Unsupportable.**
+3. **Image-grid schedules** — when cells print only a bare `MM/DD` with no year and no end date,
+   **unsupportable** (yields nothing). When a headerless grid's cells print a full four-digit-year
+   range (`Title (Version 1.7) 11/25/2026 - 12/23/2026`), each dated cell is read. *(Arknights: Endfield 1.7)*
 4. **Combined cells** — one cell holding label, range and blurb
    (`Period: 08/09/26 - 08/30/26 During the event...`). *(Arknights: Endfield)*
 5. **Rowspan Start/End pairs** — the event name spans two rows, so a flat cell reader sees
@@ -302,11 +305,19 @@ several:
    `Characters:` / `Motives:`) and trailing prose, sometimes with unclosed `<tr>` tags between rows.
    Rows stating `Event Type: Permanent Gameplay` or `Permanent Events` inside `Details` are dropped
    even when listed under Upcoming, and `Banner` tables map to `type: "banner"`. *(Silver Palace)*
+11. **Spanning single-cell `Duration:` showcase tables** — an `h3`-headed table whose second row is a
+   single `<td colspan="2">` containing an image, `<hr>`, and `Duration: December 02, 2026 - December 22, 2026`
+   above a `Character | Rewards` breakdown. *(Honkai: Star Rail's `Aptitude Showcase`)*
 
-Shapes 1, 2, 4, 5, 6, 7, 8, 9 and 10 are handled. Before assuming a new Game8 page will work, dump its
-heading/table structure and check which shape it uses — and check **every** table, not just the
-obvious one. Endfield was written off as undatable on a first pass that only inspected its
-`Duration` rows; its two real events were in a table further down.
+Shapes 1, 2, 3 (when carrying a full four-digit-year range), 4, 5, 6, 7, 8, 9, 10 and 11 are handled. Seven Game8 event pages also embed an empty
+`<div class="full_calendar" data-id="..."></div>` placeholder at the top (`genshin` 20, `hsr` 35,
+`zzz` 59, `p5x` 82, `endfield` 84, `nte` 111, `wuwa` 127) that client-side FullCalendar populates
+from `https://game8.co/api/calendars/<id>.json`; direct crawler requests to `api/calendars/<id>.json`
+return HTTP `403` (`{"header":{"code":403,"message":"指定された操作の権限がありません"}}`), so the
+HTML tables below the widget remain the only fetchable Game8 schedule (checked 2026-12-14). Before
+assuming a new Game8 page will work, dump its heading/table structure and check which shape it uses —
+and check **every** table, not just the obvious one. Endfield was written off as undatable on a first
+pass that only inspected its `Duration` rows; its two real events were in a table further down.
 
 **Check what ends a section, too.** Headings decide inclusion and the level is not consistent: Persona
 5 puts its whole finished back catalogue behind an `<h4>Finished Events</h4>` inside a collapsed

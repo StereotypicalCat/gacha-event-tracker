@@ -1103,5 +1103,39 @@ events with `statesNoEvents: false` and caused 36 consecutive failed refresh cyc
 `nikki-fandom-events` now carries `lapsed` alongside `nikki-fandom-mira-journey` so scheduled refreshes
 warn rather than fail and recover automatically if editors resume updating the wiki. The same
 2026-12-14 live audit found Persona 5: The Phantom X's Game8 pages (`532244` events, `532248` banners)
-have not added new rows since mid-October (their latest ended 2026-11-12, reported as `staleSources`);
-`megamitensei.fandom.com` has no P5X events schedule and `lufel.net` is a client-rendered web app.
+have not added new rows since mid-October (their latest ended 2026-11-12, reported as `staleSources`;
+even its client-side `full_calendar` widget `data-id="82"` renders zero December 2026 events in a
+browser); `megamitensei.fandom.com` has no P5X events schedule and `lufel.net` is a client-rendered
+web app.
+
+## Game8 `full_calendar` widgets and 2026-12-14 Game8 audit
+
+Seven Game8 event pages carry `<div class="full_calendar" data-id="<id>"></div>` above their HTML
+tables (`genshin` 20, `hsr` 35, `zzz` 59, `p5x` 82, `endfield` 84, `nte` 111, `wuwa` 127). In a
+browser, Game8's script fetches `https://game8.co/api/calendars/<id>.json`. Checked on 2026-12-14
+with `RobotsCache` and `DEFAULT_USER_AGENT`: `robots.txt` does not disallow `/api/calendars/`, but
+direct requests to `api/calendars/59.json` and `api/calendars/82.json` return HTTP `403` with
+`{"header":{"code":403,"message":"指定された操作の権限がありません"}}`. Per AGENTS.md § Scraping
+conduct, we do not spoof browser headers or sessions to bypass that permission check.
+
+Across all 11 Game8 event/banner pages and all 10 Game8 code pages audited on 2026-12-14:
+- **HTML tables current and parsing cleanly:** `genshin-game8-events`, `hsr-game8-events`,
+  `wuwa-game8-events`, `endfield-game8-events`, `nte-game8-events`, `czn-game8-events`,
+  `uma-game8-events`, `silverpalace-game8-events`, `silverpalace-game8-banners`, and all 10
+  `*-game8-codes` pages (every skipped copy-input was verified to sit inside an expired section).
+- **Calendar widget updated while HTML tables lagged:** `zzz-game8-events` (`archives/457176`, where
+  `59.json` lists December 2026 Version 3.4 events in a browser while the HTML tables below stop at
+  2026-12-01; covered via `zzz-fandom-events`).
+- **Stale in both the widget and HTML tables:** `p5x-game8-events` (`archives/532244`, last updated
+  2026-10-14; `data-id="82"` is also empty for December 2026 in a browser).
+- **Three additional table sub-shapes found during the audit and added to `game8.ts` / `dates.ts`:**
+  1. `hsr-game8-events` (`Recurring Events` -> `4.7 Phase 2 Aptitude Showcase`): a spanning
+     `<td colspan="2">` cell printing `Duration: December 02, 2026 - December 22, 2026` after `<hr>`.
+  2. `czn-game8-events` (`Virtual Tactical Simulation - Blazebell`): two per-character rows in one
+     detail table (`Dahlia Duration | December 2 to December 23, 2026` and
+     `Rita Duration | November 24 to December 15, 2026`), using `to` instead of `-` (pinned as
+     `fixtures/czn/game8-events-2026-12-14.*` alongside `2026-08-19`).
+  3. `endfield-game8-events` (`Endfield 1.7 Events Schedule`): the 2×2 image grid that printed bare
+     `07/16` in August now prints full `MM/DD/YYYY - MM/DD/YYYY` ranges on its four Version 1.7 cells
+     (three corroborating/pairing with `endfield-wikigg-events`, plus `Combat Drills`; pinned as
+     `fixtures/endfield/game8-events-2026-12-14.*` alongside `2026-08-14`).

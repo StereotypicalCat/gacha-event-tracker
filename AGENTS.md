@@ -284,12 +284,17 @@ These come from how gacha games actually schedule things, and they cause most bu
 - **A source may publish more than one region's schedule.** Arknights' wiki lists CN and Global on
   every row, five months apart. Publish the one our readers are on and skip the row that lacks it —
   a CN date on a Global calendar is a confidently wrong date, not a near miss.
-- **Game8 has no single template.** Ten shapes are known and a page may mix them: label/value
-  detail tables, column tables, image-grid schedules (unsupportable), combined label+range+blurb
+- **Game8 has no single template.** Twelve shapes are known and a page may mix them: label/value
+  detail tables (including multiple `<Subject> Duration` rows in one table, e.g. CZN's trials using
+  `to` ranges), column tables, image-grid schedules (bare `MM/DD` unsupportable; headerless grids
+  carrying full four-digit-year ranges are read, e.g. Endfield 1.7), combined label+range+blurb
   cells, rowspan Start/End pairs, labelled `Start: … End: …` cells, `<hr>`-separated date pairs,
   two schedules laid side by side in one `<table>` under a spanning label row, an events-summary
-  block under `h4` headings, and two-column `Events | Details` / `Banner | Details` tables (which on
-  Silver Palace's events page also omit closing `</tr>` tags between rows).
+  block under `h4` headings, two-column `Events | Details` / `Banner | Details` tables (which on
+  Silver Palace's events page also omit closing `</tr>` tags between rows), and spanning single-cell
+  `Duration: <range>` rows under an event heading (HSR's `Aptitude Showcase`).
+  Seven Game8 event pages also embed `<div class="full_calendar" data-id="..."></div>`, whose
+  `api/calendars/<id>.json` returns HTTP `403` to direct crawler requests (see `docs/SOURCES.md`).
   Full table in `docs/INGESTION.md`. Before assuming a new
   Game8 page will work, dump its structure and check **every** table — Endfield was written off as
   undatable on a pass that only inspected its `Duration` rows, and its real events were further
