@@ -51,6 +51,45 @@ export const KIND_LABEL: Record<Entry["kind"], string> = {
 
 export const ENTRIES: Entry[] = [
   {
+    id: "zzz-article-descriptions",
+    date: "2026-12-14",
+    kind: "feature",
+    title: "Zenless Zone Zero and Genshin events now carry their in-game descriptions",
+    body: "Events listed only on the Fandom wikis had no description. Each event's own wiki page quotes the in-game text, and Zenless Zone Zero countdowns now use the exact end time those pages state, as Genshin's already did.",
+    ref: "93dfaf3",
+  },
+  {
+    id: "zzz-game8-banners",
+    date: "2026-12-14",
+    kind: "games",
+    title: "Zenless Zone Zero's limited Agent banners now appear",
+    body: "Current and upcoming debut and rerun banners come from Game8's ZZZ banner schedule.",
+    ref: "0689c38",
+  },
+  {
+    id: "merged-descriptions",
+    date: "2026-12-14",
+    kind: "fix",
+    title: "An event listed by two sources keeps the description either one gave",
+    ref: "8bfd687",
+  },
+  {
+    id: "sources-page-clarity",
+    date: "2026-12-14",
+    kind: "fix",
+    title: "Data & sources tells a game's sources apart and says what each holds now",
+    body: "Two sources on one site no longer show the same name twice. Each says whether it lists events, banners or a battle pass, how many are current, or that every event on its page has ended. Check source page opens the wiki article, not raw data.",
+    ref: "8cb2ee8",
+  },
+  {
+    id: "adopt-new-games",
+    date: "2026-12-14",
+    kind: "fix",
+    title: "Silver Palace, and any game added later, now shows up under Settings → Other games",
+    body: "If you set up Event Clock before a game was added, it never appeared anywhere, so you could not follow it. New games now arrive switched off under Other games, where Follow game turns on their events.",
+    ref: "a1e024d",
+  },
+  {
     id: "game8-trials-and-endfield-grid",
     date: "2026-12-14",
     kind: "fix",
@@ -780,6 +819,19 @@ export const ENTRIES: Entry[] = [
 ];
 
 export const NOTES: Note[] = [
+  {
+    id: "post-deploy-2026-12-14",
+    date: "2026-12-14",
+    title: "Silver Palace for everyone, clearer sources, and fuller ZZZ",
+    summary: [
+      "If your saved data predated Silver Palace, the game never appeared, not even under Settings → Other games. Games added after your setup now arrive there switched off, and Follow game turns on their events. Nothing you saved has changed.",
+      "Data & sources names what each source lists, how many of its events are current, and when every event on its page has already ended, which was the case for Game8's Zenless Zone Zero page. Check source page opens the wiki article.",
+      "Zenless Zone Zero gains its limited Agent banners, and events from the Fandom wikis for ZZZ and Genshin now carry the in-game description their own wiki page quotes, plus ZZZ's exact end times. When Game8 and Fandom list the same event, it keeps whichever description either one gave.",
+    ],
+    from: "a1e024d",
+    to: "08d4b17",
+    specs: ["docs/superpowers/specs/2026-12-14-post-deploy-fixes-design.md"],
+  },
   {
     id: "genshin-exact-ends",
     date: "2026-11-07",
