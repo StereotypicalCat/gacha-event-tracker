@@ -374,6 +374,18 @@ const SOURCES: SourceSpec[] = [
     url: "https://game8.co/games/Silver-Palace/archives/648087",
     parserId: "game8",
   },
+  {
+    id: "zzz-game8-banners",
+    game: "zzz",
+    // Game8's ZZZ banner schedule: current and upcoming limited character
+    // (debut and rerun) banners. The Banner History and permanent
+    // Standard/Bangboo sections carry no dated current banner and parse to
+    // nothing. Added alongside `zzz-game8-events` (which covers events, not
+    // banners) with no parser change. Default priority, like the other Game8
+    // banner sources.
+    url: "https://game8.co/games/Zenless-Zone-Zero/archives/435687",
+    parserId: "game8",
+  },
 ];
 
 function toAdapter(spec: SourceSpec): Adapter {

@@ -82,6 +82,7 @@ const CASES: Array<{ adapter: Adapter; fixture: string; now?: string }> = [
   // Silver Palace Game8 events and banners (`Events | Details` and `Banner | Details`).
   { adapter: adapter("silverpalace-game8-events"), fixture: "fixtures/silverpalace/game8-events-2026-12-14", now: "2026-12-14T00:00:00.000Z" },
   { adapter: adapter("silverpalace-game8-banners"), fixture: "fixtures/silverpalace/game8-banners-2026-12-14", now: "2026-12-14T00:00:00.000Z" },
+  { adapter: adapter("zzz-game8-banners"), fixture: "fixtures/zzz/game8-banners-2026-12-14", now: "2026-12-14T00:00:00.000Z" },
   // Endfield's upgraded 2x2 dated image grid and CZN's per-character Duration rows.
   { adapter: adapter("endfield-game8-events"), fixture: "fixtures/endfield/game8-events-2026-12-14", now: "2026-12-14T00:00:00.000Z" },
   { adapter: adapter("czn-game8-events"), fixture: "fixtures/czn/game8-events-2026-12-14", now: "2026-12-14T00:00:00.000Z" },
@@ -2151,6 +2152,30 @@ describe("Silver Palace (game8 Details-column events and banners)", () => {
     const merged = parseGame("silverpalace", docs, spNow);
     expect(merged.events).toHaveLength(17);
     expect(merged.conflicts).toHaveLength(0);
+  });
+});
+
+describe("Zenless Zone Zero Game8 banner schedule", () => {
+  const fixture = "fixtures/zzz/game8-banners-2026-12-14";
+  const zNow = "2026-12-14T00:00:00.000Z";
+
+  test("reads the four dated Version 3.4 banners and ignores Banner History and permanent sections", async () => {
+    const banners = await runAdapter(adapter("zzz-game8-banners"), fixture, zNow);
+    expect(
+      banners
+        .map((b) => [b.title, b.type, b.startsAt, b.endsAt])
+        .sort((x, y) => String(x[0]).localeCompare(String(y[0]))),
+    ).toEqual([
+      ["Alice Rerun Banner - Sworn to Noble Courage", "rerun", "2027-01-01T00:00:00.000Z", "2027-01-12T00:00:00.000Z"],
+      ["Kafka Debut Banner - Final Act's Nocturne", "banner", "2027-01-01T00:00:00.000Z", "2027-01-21T00:00:00.000Z"],
+      ["Robin Debut Banner - Radiant Timbre", "banner", "2026-12-02T00:00:00.000Z", "2027-01-12T00:00:00.000Z"],
+      ["Sunbringer Debut Banner - Burning Night Into Day", "banner", "2026-12-02T00:00:00.000Z", "2027-01-12T00:00:00.000Z"],
+    ]);
+    for (const b of banners) {
+      expect(b.startPrecision).toBe("day");
+      expect(b.endPrecision).toBe("day");
+      expect(b.regionScoped).toBe(false);
+    }
   });
 });
 

@@ -1139,3 +1139,33 @@ Across all 11 Game8 event/banner pages and all 10 Game8 code pages audited on 20
      `07/16` in August now prints full `MM/DD/YYYY - MM/DD/YYYY` ranges on its four Version 1.7 cells
      (three corroborating/pairing with `endfield-wikigg-events`, plus `Combat Drills`; pinned as
      `fixtures/endfield/game8-events-2026-12-14.*` alongside `2026-08-14`).
+
+### Zenless Zone Zero post-deploy source notes (2026-12-14)
+
+While `zzz-game8-events` (`archives/457176`) keeps its December 2026 schedule inside the HTTP-`403`
+`api/calendars/59.json` widget, three ZZZ surfaces were inspected on 2026-12-14 to explain and
+expand `zzz-fandom-events`:
+
+- **`zzz-fandom-events` (`zenless-zone-zero.fandom.com/wiki/Event` via `api.php?action=parse`):**
+  `Upcoming` is currently empty and `Current` holds 8 rows under `Event | Duration | Type(s)` —
+  there is no description column, so every row emits `summary: null` unless enriched from its own
+  `/wiki/<Event>` article (using the bounded article-store pattern `scripts/refresh-articles.ts`
+  already runs for Genshin). Five rows carry closed date ranges (`Myriad Endgame`,
+  `Annihilation Simulacrum`, `All-New Program`, `Lost in a Theatrical Dream`, `The Final Callback`)
+  and three carry open-ended `<start> – TBA` durations (`ChaPanda × Zenless Zone Zero` Sep 2025,
+  `Battle Trial: Tidal Wave` Mar 2026, and `Zenless Zone Zero x Honkai: Star Rail` Dec 2, 2026),
+  which `fandom.ts`'s closed-range `parseFullRange` check currently skips.
+- **Game8 ZZZ Banners (`https://game8.co/games/Zenless-Zone-Zero/archives/435687`, "Zenless Zone
+  Zero Banner Schedule | Current and Upcoming Signal Searches"):** HTTP `200`, permitted by
+  `game8.co/robots.txt`, and actively maintained in static HTML tables (`Current Signal Search
+  Banners` and `Upcoming Banners`). Verified against `game8Parser.parse`: parses **out-of-the-box**
+  with zero parser edits to 4 live/upcoming Version 3.4 banners (`Sunbringer Debut Banner - Burning
+  Night Into Day` Dec 2–Jan 12, `Robin Debut Banner - Radiant Timbre` Dec 2–Jan 12,
+  `Kafka Debut Banner - Final Act's Nocturne` Jan 1–Jan 21, and `Alice Rerun Banner - Sworn to
+  Noble Courage` Jan 1–Jan 12) while fencing off `Past Signal Search Banners`. Registered as
+  `zzz-game8-banners` on 2026-12-14 at the owner's request (`fixtures/zzz/game8-banners-2026-12-14.*`).
+- **Game8 ZZZ Version 3.4 hub (`https://game8.co/games/Zenless-Zone-Zero/archives/633149`):** under
+  `All Upcoming 3.4 Events`, carries a 16-row `Events | Event Description` table with one-sentence
+  blurbs for 15 Version 3.4 events, **no date column**, and a per-version archive URL that rotates
+  every patch — making per-event Fandom article leads the cleaner, version-independent source for
+  ZZZ descriptions.
