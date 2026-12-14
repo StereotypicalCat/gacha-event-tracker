@@ -226,12 +226,18 @@ describe("a day-precision boundary", () => {
 describe("dayStartMs", () => {
   test("is the instant dayKey names, for every region and game", () => {
     for (const region of ["asia", "america", "europe"] as const) {
-      for (const game of [undefined, "genshin", "endfield", "r1999", "silverpalace"] as const) {
+      for (const game of [undefined, "genshin", "endfield", "r1999", "silverpalace", "wwm"] as const) {
         const start = dayStartMs("2026-08-19", region, game);
         expect(dayKey(start, region, game)).toBe("2026-08-19");
         expect(dayKey(start - 1, region, game)).toBe("2026-08-18");
       }
     }
+  });
+
+  test("Where Winds Meet rolls over once worldwide, at 21:00 UTC", () => {
+    expect(metaFor("wwm", {}).name).toBe("Where Winds Meet");
+    for (const region of ["asia", "america", "europe"] as const)
+      expect(dayStartMs("2026-12-14", region, "wwm")).toBe(Date.parse("2026-12-13T21:00:00.000Z"));
   });
 
   test("resolves Silver Palace metadata and regional 04:00 resets", () => {

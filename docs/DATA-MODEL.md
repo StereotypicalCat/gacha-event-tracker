@@ -462,6 +462,7 @@ reader cannot see.
 | P5X, all regions | **20:00** | UTC (the shared EN/JP server) | 20:00 | 22:00 / 21:00 |
 | Punishing: Gray Raven, all regions | **05:00** | UTC (Global server) | 05:00 | 07:00 / 06:00 |
 | Stella Sora, all regions | **13:00** | UTC-7, fixed (one worldwide server) | 20:00 | 22:00 / 21:00 |
+| Where Winds Meet, all regions | **05:00** | UTC+8, one worldwide reset (launch-era reset guides; pending owner in-game check) | 21:00 | 23:00 / 22:00 |
 | Silver Palace | 04:00 | regional default (pending owner in-game verification; not yet in Game-Time-Master on 2026-12-14) | 20:00 / 09:00 / 03:00 | 05:00 / 04:00 in Europe |
 
 **Where these come from.** Arknights, Reverse: 1999's Global server and Nikke were read off their

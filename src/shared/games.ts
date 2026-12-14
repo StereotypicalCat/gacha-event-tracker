@@ -204,6 +204,12 @@ export const GAMES: Record<GameId, GameMeta> = {
   // cover the game yet, so it takes the regional 04:00 default pending in-game
   // verification of per-region offsets.
   silverpalace: { id: "silverpalace", name: "Silver Palace", short: "Silver", hue: "#A8C0E0", studio: "Silver Studio / Elementa Games", dailyTasks: "Daily tasks" },
+  // Where Winds Meet (NetEase) resets once worldwide at 21:00 UTC — 05:00 the
+  // next day on UTC+8 — per every launch-era reset guide (Sportskeeda,
+  // allthings.how, mein-mmo, read 2026-12-14); no per-region clocks. So every
+  // region takes the UTC+8 server day rolling at 05:00, pending the owner's
+  // in-game check (TODO.md).
+  wwm: { id: "wwm", name: "Where Winds Meet", short: "WWM", hue: "#B08968", studio: "Everstone Studio / NetEase Games", dailyTasks: "Daily activities", resetOffsets: { asia: 8, america: 8, europe: 8 }, resetHourLocal: { asia: 5, america: 5, europe: 5 } },
 };
 
 export const GAME_LIST: GameMeta[] = Object.values(GAMES);
