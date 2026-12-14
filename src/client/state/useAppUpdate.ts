@@ -152,15 +152,20 @@ export function reloadWhenNewVersionArrives(
       .getRegistration()
       .then((reg) => reg?.update())
       .catch(() => {});
+  // Only a document that can actually be listened to; a stub has none of it.
+  const doc =
+    typeof globalThis.document?.addEventListener === "function"
+      ? globalThis.document
+      : undefined;
   const onVisible = () => {
-    if (globalThis.document?.visibilityState === "visible") check();
+    if (doc?.visibilityState === "visible") check();
   };
   check();
   const timer = setInterval(check, 15 * 60 * 1000);
-  globalThis.document?.addEventListener("visibilitychange", onVisible);
+  doc?.addEventListener("visibilitychange", onVisible);
   return () => {
     clearInterval(timer);
-    globalThis.document?.removeEventListener("visibilitychange", onVisible);
+    doc?.removeEventListener("visibilitychange", onVisible);
     container.removeEventListener("controllerchange", onChange);
   };
 }
