@@ -51,6 +51,22 @@ export const KIND_LABEL: Record<Entry["kind"], string> = {
 
 export const ENTRIES: Entry[] = [
   {
+    id: "silverpalace-monthly-shop",
+    date: "2026-12-14",
+    kind: "games",
+    title: "Silver Palace: track the monthly Shot shop",
+    body: "Five each of Judgement and Deduction Shots, and Simulation Shots if you track standard pulls, restocking on the 1st.",
+    ref: "cde0371",
+  },
+  {
+    id: "silverpalace-banner-end-time",
+    date: "2026-12-14",
+    kind: "fix",
+    title: "Silver Palace's banners now end at 11:59 server time, not that morning",
+    body: "The Ant's Revenge and Her Heart, the Flames Within counted down to the daily reset on 4 January, hours before they actually close.",
+    ref: "f3274ee",
+  },
+  {
     id: "silverpalace-pass-exp",
     date: "2026-12-14",
     kind: "games",
