@@ -51,6 +51,30 @@ export const KIND_LABEL: Record<Entry["kind"], string> = {
 
 export const ENTRIES: Entry[] = [
   {
+    id: "silver-palace",
+    date: "2026-12-14",
+    kind: "games",
+    title: "Silver Palace added, with launch events, banners and redeem codes",
+    body: "It starts switched off for existing readers; enable it under Settings → Your games. Its Codes tab lists the launch codes and links Elementa Games' official redemption page.",
+    ref: "2e48887",
+  },
+  {
+    id: "uma-past-codes-and-webstore",
+    date: "2026-12-14",
+    kind: "fix",
+    title: "Umamusume's Codes tab skips archived codes and links Cygames Webstore",
+    body: "Past codes archived below the active section are no longer shown as current, and iOS readers can follow the official Cygames Webstore link from the Codes tab.",
+    ref: "bc664a3",
+  },
+  {
+    id: "zzz-fandom-events",
+    date: "2026-12-14",
+    kind: "games",
+    title: "Zenless Zone Zero gains its Fandom wiki as a second event source",
+    body: "It keeps the schedule populated when our first source lags behind a version change, while keeping your saved progress on existing events.",
+    ref: "29c27f3",
+  },
+  {
     id: "archive-outcome-controls",
     date: "2026-11-25",
     kind: "feature",
