@@ -393,3 +393,16 @@ test("Silver Palace's pass EXP cap is the owner's in-game reading, on the Monday
   expect(cap?.period).toEqual({ unit: "week", startsOn: 1 });
   expect(cap?.note).toContain("Confirmed in game, 2026-12-14.");
 });
+
+test("Silver Palace's monthly shop: two limited Shot lines and one standard, from the owner's in-game reading", () => {
+  const shop = routinesFor("silverpalace").filter((r) => r.period.unit === "month");
+  expect(shop.map((r) => [r.title, r.pulls, r.measure])).toEqual([
+    ["Monthly shop: Judgement Shots", "premium", { kind: "amount", target: 5, unit: "shots" }],
+    ["Monthly shop: Deduction Shots", "premium", { kind: "amount", target: 5, unit: "shots" }],
+    ["Monthly shop: Simulation Shots", "standard", { kind: "amount", target: 5, unit: "shots" }],
+  ]);
+  for (const r of shop) {
+    expect(r.period).toEqual({ unit: "month", startsOn: 1 });
+    expect(r.note).toContain("Confirmed in game, 2026-12-14.");
+  }
+});
