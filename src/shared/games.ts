@@ -206,7 +206,9 @@ export const GAMES: Record<GameId, GameMeta> = {
   // and Weekly Quests roll on Monday at the same hour. Asia and America are
   // still the default, unverified.
   // Daily chores, read in game by the owner 2026-12-14: the Daily Agenda (up to
-  // 100 points), Vitality (the energy spent on resource stages), and Free Time,
+  // 100 points), Vitality (the energy spent on resource stages: capped at 240,
+  // one point per 6 minutes, a full day from empty — 180 read "full in
+  // 05:59:43", fresh after spending, which fits only 6), and Free Time,
   // a second energy capped at 300 that refills one point per 24 minutes, five
   // days from empty: 296 read "full in 1:35:09" and 202 read "38:56:35", and
   // only 24 minutes a point fits both. Nothing here models
