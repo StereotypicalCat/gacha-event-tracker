@@ -141,12 +141,18 @@ export function parseMonthDayRange(
  * - Of last year, this year and next, the year whose range lies nearest the
  *   page's date wins (zero when it contains it): a page listing what is on now
  *   lists things near now.
+ * - A year whose start lies more than `maxLeadDays` after the page's date is
+ *   never chosen. A list of what is on now does not hold things starting
+ *   months ahead, and without this a row the page leaves up long after it
+ *   ended would flip to next year once that is nearer, re-minting its event
+ *   ID — a localStorage key (AGENTS.md § Event IDs are localStorage keys).
  * - A span over `maxSpanDays` is refused rather than guessed.
  */
 export function parseYearlessMonthDayRange(
   input: string,
   nearIso: string,
   maxSpanDays = 120,
+  maxLeadDays = 60,
 ): { start: ParsedInstant; end: ParsedInstant } | null {
   const m =
     /^\s*([A-Za-z]+)\.?\s+(\d{1,2})\s*(?:[-–—]|\bto\b)\s*([A-Za-z]+)\.?\s+(\d{1,2})\b(?!\s*,?\s*\d{4})/i.exec(
@@ -170,6 +176,7 @@ export function parseYearlessMonthDayRange(
     const s = Date.parse(start);
     const e = Date.parse(end);
     if (e <= s || e - s > maxSpanDays * 86_400_000) continue;
+    if (s - near > maxLeadDays * 86_400_000) continue;
     const distance = near < s ? s - near : near > e ? near - e : 0;
     if (best === null || distance < best.distance) best = { start, end, distance };
   }

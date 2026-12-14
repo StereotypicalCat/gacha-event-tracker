@@ -194,7 +194,9 @@ the rule above the game could not be covered at all. The owner allowed it on 202
 `SourceSpec.yearlessNear` sets `ctx.yearlessNear`, and only then does `game8.ts`'s Details reader try
 `parseYearlessMonthDayRange` after every dated shape has failed. It reads only the bare
 `Month D - Month D` shape, crosses New Year when the end month is earlier, picks the year (last, this
-or next) whose range lies nearest `ctx.now`, and refuses a span over 120 days. A stated year anywhere
+or next) whose range lies nearest `ctx.now` — but never one starting more than 60 days after it, so
+a row the page leaves up long after it ended cannot flip to next year and re-mint its event ID — and
+refuses a span over 120 days. A stated year anywhere
 in the range is left to the ordinary readers. No other source sets the flag, and the 2026-12-14 build gave
 every other source the same events, counts and summaries with the reader in place.
 

@@ -19,6 +19,11 @@ describe("parseYearlessMonthDayRange — the year nearest the page's date (owner
   test("trailing prose is ignored", () => {
     expect(days(parseYearlessMonthDayRange("December 10 - January 14 Defeat Normal and Challenge bosses", NOW))).toEqual(["2026-12-10", "2027-01-14"]);
   });
+  test("a stale row never flips to a far-future year, which would re-mint its ID", () => {
+    // Half a year after it ended, "next November" is nearer — but an ongoing
+    // list does not hold things starting months ahead.
+    expect(days(parseYearlessMonthDayRange("November 13 - January 14", "2027-07-01T00:00:00.000Z"))).toEqual(["2026-11-13", "2027-01-14"]);
+  });
   test("a stated year is not this reader's business", () => {
     expect(parseYearlessMonthDayRange("October 29 - November 14, 2026", NOW)).toBeNull();
   });
