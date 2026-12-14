@@ -1,6 +1,6 @@
 import { mkdir, readdir, rm } from "node:fs/promises";
 import { join } from "node:path";
-import { parseArticleEnd, type StatedEnd } from "./articleEnds.ts";
+import { parseArticleEnd, parseArticleSummary, type StatedEnd } from "./articleEnds.ts";
 import { hashBody, writeAtomic } from "./snapshots.ts";
 
 /**
@@ -37,11 +37,20 @@ export function articleDue(meta: ArticleMeta | null, nowMs: number): boolean {
   return nowMs - Date.parse(meta.lastReadAt) >= SEVEN_DAYS_MS;
 }
 
-export class ArticleStore {
-  private readonly dir: string;
+/**
+ * Sources whose rows' own articles are read, and the directory each keeps them
+ * in under `snapshots/articles/`. Genshin's directory predates the second entry.
+ */
+export const ARTICLE_DIRS: Readonly<Record<string, string>> = {
+  "genshin-fandom-events": "genshin-fandom",
+  "zzz-fandom-events": "zzz-fandom",
+};
 
-  constructor(root: string) {
-    this.dir = join(root, "articles", "genshin-fandom");
+export class ArticleStore {
+  readonly dir: string;
+
+  constructor(root: string, dirName = "genshin-fandom") {
+    this.dir = join(root, "articles", dirName);
   }
 
   private bodyPath(title: string): string {
@@ -130,6 +139,17 @@ export class ArticleStore {
       titles.push(meta.title);
     }
     return titles.sort();
+  }
+
+  /** Each stored article's in-game description, for rows no source described. */
+  async readSummaries(): Promise<Map<string, string>> {
+    const summaries = new Map<string, string>();
+    for (const title of await this.listed()) {
+      const body = await this.readBody(title);
+      const summary = body === null ? null : parseArticleSummary(body);
+      if (summary !== null) summaries.set(title, summary);
+    }
+    return summaries;
   }
 
   /** What the feed build reads. An article stating no time contributes nothing. */
