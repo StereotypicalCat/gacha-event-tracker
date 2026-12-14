@@ -355,6 +355,25 @@ const SOURCES: SourceSpec[] = [
     url: "https://karendar.com/",
     parserId: "karendar",
   },
+  {
+    id: "silverpalace-game8-events",
+    game: "silverpalace",
+    // Game8's "All Events and Schedule" article for Silver Palace (launched
+    // 2026-12-14). Uses two-column `Events | Details` tables with labelled
+    // `Availability:` / `Date Start:` fields inside the Details cell.
+    url: "https://game8.co/games/Silver-Palace/archives/649867",
+    parserId: "game8",
+  },
+  {
+    id: "silverpalace-game8-banners",
+    game: "silverpalace",
+    // Game8's "List of Banners" article for Silver Palace. Uses the same
+    // two-column `Banner | Details` layout for current and upcoming limited
+    // character (Repertoire) and weapon (Monologue/Motive) banners, while
+    // permanent and standard banners state `Availability: Permanent`.
+    url: "https://game8.co/games/Silver-Palace/archives/648087",
+    parserId: "game8",
+  },
 ];
 
 function toAdapter(spec: SourceSpec): Adapter {

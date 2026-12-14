@@ -1,5 +1,6 @@
 import { describe, expect, test } from "bun:test";
-import type { GachaEvent } from "../src/shared/schema.ts";
+import { GameId, type GachaEvent } from "../src/shared/schema.ts";
+import { metaFor } from "../src/shared/games.ts";
 import { dailyDays, dayKey } from "../src/shared/daily.ts";
 import {
   clockFor,
@@ -225,12 +226,26 @@ describe("a day-precision boundary", () => {
 describe("dayStartMs", () => {
   test("is the instant dayKey names, for every region and game", () => {
     for (const region of ["asia", "america", "europe"] as const) {
-      for (const game of [undefined, "genshin", "endfield", "r1999"] as const) {
+      for (const game of [undefined, "genshin", "endfield", "r1999", "silverpalace"] as const) {
         const start = dayStartMs("2026-08-19", region, game);
         expect(dayKey(start, region, game)).toBe("2026-08-19");
         expect(dayKey(start - 1, region, game)).toBe("2026-08-18");
       }
     }
+  });
+
+  test("resolves Silver Palace metadata and regional 04:00 resets", () => {
+    expect(GameId.parse("silverpalace")).toBe("silverpalace");
+    expect(metaFor("silverpalace", {}).name).toBe("Silver Palace");
+    expect(dayStartMs("2026-12-14", "asia", "silverpalace")).toBe(
+      Date.parse("2026-12-13T20:00:00.000Z"),
+    );
+    expect(dayStartMs("2026-12-14", "europe", "silverpalace")).toBe(
+      Date.parse("2026-12-14T03:00:00.000Z"),
+    );
+    expect(dayStartMs("2026-12-14", "america", "silverpalace")).toBe(
+      Date.parse("2026-12-14T09:00:00.000Z"),
+    );
   });
 });
 

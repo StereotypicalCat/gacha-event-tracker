@@ -228,3 +228,49 @@ test("version h2 without expiry deduplicates against active codes and keeps prim
     ["VERSIONONLY", "Bonus x1"],
   ]);
 });
+
+test("Rewards and Availability cells split trailing <hr> availability ranges into expiresOn and drop once expired", () => {
+  const html =
+    "<h3>All Active Redeem Codes</h3>" +
+    "<table><tr><th>Redeem Code</th><th>Rewards and Availability</th></tr>" +
+    "<tr><td><input class='a-clipboard__textInput' value='LAUNCH7D'> Copied</td>" +
+    "<td>・<b>Crystal</b>: 1,600<hr class='a-table__line'>December 14 - 21, 2026 UTC+8</td></tr>" +
+    "<tr><td><input class='a-clipboard__textInput' value='OPENEND'> Copied</td>" +
+    "<td>・<b>Ounces</b>: 20,000<hr class='a-table__line'>December 14, 2026 - <span>TBD</span></td></tr></table>";
+  const base = {
+    sourceId: "silverpalace-game8-codes",
+    sourceUrl: "https://game8.co/games/Silver-Palace/archives/642430",
+    game: "silverpalace" as const,
+  };
+  const live = parseGame8CodeTable(
+    html,
+    { ...base, now: "2026-12-14T12:00:00.000Z" },
+    /^All Active Redeem Codes$/i,
+  );
+  expect(live).toEqual([
+    {
+      id: '["silverpalace","LAUNCH7D"]',
+      game: "silverpalace",
+      code: "LAUNCH7D",
+      reward: "Crystal : 1,600",
+      expiresAt: null,
+      expiresOn: "2026-12-21",
+      sourceUrl: base.sourceUrl,
+    },
+    {
+      id: '["silverpalace","OPENEND"]',
+      game: "silverpalace",
+      code: "OPENEND",
+      reward: "Ounces : 20,000",
+      expiresAt: null,
+      sourceUrl: base.sourceUrl,
+    },
+  ]);
+
+  const expired = parseGame8CodeTable(
+    html,
+    { ...base, now: "2026-12-23T00:00:00.000Z" },
+    /^All Active Redeem Codes$/i,
+  );
+  expect(expired.map((c) => c.code)).toEqual(["OPENEND"]);
+});

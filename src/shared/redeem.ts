@@ -70,4 +70,11 @@ export const REDEEM: Partial<Record<GameId, Redeem>> = {
     source: "https://game8.co/games/Umamusume-Pretty-Derby/archives/536130",
     checked: "2026-12-14",
   },
+  silverpalace: {
+    url: "https://silverpalace.elementagames.com/special/gift",
+    inGame:
+      "Pause Menu → Settings (Gear Icon) → Account → Redeem Code (after finishing the Prologue; Mailbox unlocks in Chapter 1)",
+    source: "https://game8.co/games/Silver-Palace/archives/642430",
+    checked: "2026-12-14",
+  },
 };

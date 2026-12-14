@@ -197,6 +197,13 @@ export const GAMES: Record<GameId, GameMeta> = {
   // source, states every Global time in UTC with no per-region columns, which
   // agrees with one server on a UTC clock.
   pgr: { id: "pgr", name: "Punishing: Gray Raven", short: "PGR", hue: "#CC292B", studio: "Kuro Games", dailyTasks: "Daily missions, serum", resetOffsets: { asia: 0, america: 0, europe: 0 }, resetHourLocal: { asia: 5, america: 5, europe: 5 } },
+  // Silver Palace launched globally on 2026-12-14 with separate regional
+  // servers (Asia, Americas, Europe, HK/MO/TW). Game8's banner schedule states
+  // boundaries in `(Server Time)` rather than one global timezone, and launch
+  // guides report a 04:00 server-time daily reset; Game-Time-Master does not
+  // cover the game yet, so it takes the regional 04:00 default pending in-game
+  // verification of per-region offsets.
+  silverpalace: { id: "silverpalace", name: "Silver Palace", short: "Silver", hue: "#A8C0E0", studio: "Silver Studio / Elementa Games", dailyTasks: "Daily tasks" },
 };
 
 export const GAME_LIST: GameMeta[] = Object.values(GAMES);

@@ -91,6 +91,13 @@ export const CODE_SOURCES = [
     /(?:No Publicly Released Codes Yet|no active redeem codes)/i,
     "2026-12-14",
   ),
+  game8Table(
+    "silverpalace",
+    "https://game8.co/games/Silver-Palace/archives/642430",
+    /^All Active Redeem Codes$/i,
+    undefined,
+    "2026-12-14",
+  ),
 ];
 // Fetch policy only depends on source identity, interval and parse count. Event adapters keep
 // their GachaEvent return contract; the scheduler can also count code records without faking events.

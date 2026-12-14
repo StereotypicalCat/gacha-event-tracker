@@ -48,7 +48,7 @@ test("every game with a codes source says where to redeem, linking only official
     expect(r?.inGame.length ?? 0).toBeGreaterThan(0);
     if (r?.url)
       expect(new URL(r.url).hostname).toMatch(
-        /(^|\.)(hoyoverse|cygames)\.com$/,
+        /(^|\.)(hoyoverse|elementagames|cygames)\.com$/,
       );
   }
 });
@@ -68,6 +68,9 @@ test("the Codes tab links the official redeem page, or gives the in-game route",
   const genshin = page("genshin");
   expect(genshin).toContain('href="https://genshin.hoyoverse.com/en/gift"');
   expect(genshin).toContain("Or in game:");
+  const sp = page("silverpalace");
+  expect(sp).toContain('href="https://silverpalace.elementagames.com/special/gift"');
+  expect(sp).toContain("Or in game:");
   const uma = page("uma");
   expect(uma).toContain(
     'href="https://webstore.cygames.com/en/serialcode/umamusume_en"',

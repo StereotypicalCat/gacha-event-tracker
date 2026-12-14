@@ -79,6 +79,9 @@ const CASES: Array<{ adapter: Adapter; fixture: string; now?: string }> = [
   { adapter: adapter("zzz-fandom-city-fund"), fixture: "fixtures/zzz/fandom-city-fund-2026-10-16", now: "2026-10-16T00:00:00.000Z" },
   // ZZZ's Fandom Event schedule — adds live coverage when Game8's ZZZ table lags.
   { adapter: adapter("zzz-fandom-events"), fixture: "fixtures/zzz/fandom-events-2026-12-14", now: "2026-12-14T00:00:00.000Z" },
+  // Silver Palace Game8 events and banners (`Events | Details` and `Banner | Details`).
+  { adapter: adapter("silverpalace-game8-events"), fixture: "fixtures/silverpalace/game8-events-2026-12-14", now: "2026-12-14T00:00:00.000Z" },
+  { adapter: adapter("silverpalace-game8-banners"), fixture: "fixtures/silverpalace/game8-banners-2026-12-14", now: "2026-12-14T00:00:00.000Z" },
 ];
 
 async function runAdapter(adapter: Adapter, fixture: string, now: string = NOW) {
@@ -2085,5 +2088,65 @@ describe("Zenless Zone Zero Fandom wiki", () => {
     expect(adapter("zzz-game8-events").priority).toBeGreaterThan(
       adapter("zzz-fandom-events").priority,
     );
+  });
+});
+
+describe("Silver Palace (game8 Details-column events and banners)", () => {
+  const eventsFixture = "fixtures/silverpalace/game8-events-2026-12-14";
+  const bannersFixture = "fixtures/silverpalace/game8-banners-2026-12-14";
+  const spNow = "2026-12-14T00:00:00.000Z";
+
+  test("reads ongoing and upcoming limited/story events while excluding Permanent Gameplay rows", async () => {
+    const events = await runAdapter(
+      adapter("silverpalace-game8-events"),
+      eventsFixture,
+      spNow,
+    );
+    expect(events).toHaveLength(12);
+    expect(events.map((e) => e.title)).toContain("Burned to Cinders");
+    expect(events.map((e) => e.title)).toContain("Opening Sign In");
+    expect(events.find((e) => e.title === "Opening Sign In")?.type).toBe("login");
+    expect(events.find((e) => e.title === "Burned to Cinders")?.type).toBe("story");
+    // Permanent Gameplay unlocks inside All Upcoming Events are filtered out.
+    for (const permanent of [
+      "Brainstorm: Phase 1",
+      "Brainstorm: Phase 2",
+      "Brainstorm Cognitive Cleansing",
+      "Mobius Strip",
+      "Brainstorm Tidal Effect",
+    ]) {
+      expect(events.map((e) => e.title)).not.toContain(permanent);
+    }
+  });
+
+  test("reads current and upcoming limited banners at day precision and skips permanent banners", async () => {
+    const banners = await runAdapter(
+      adapter("silverpalace-game8-banners"),
+      bannersFixture,
+      spNow,
+    );
+    expect(banners).toHaveLength(5);
+    for (const b of banners) {
+      expect(b.type).toBe("banner");
+      expect(b.startPrecision).toBe("day");
+    }
+    expect(banners.find((b) => b.title === "The Ant's Revenge")?.endsAt).toBe(
+      "2027-01-04T00:00:00.000Z",
+    );
+    expect(
+      banners.find((b) => b.title === "The Rose Upon the Rood of Blood")?.endsAt,
+    ).toBeNull();
+    expect(banners.map((b) => b.title)).not.toContain("Beyond the Curtain");
+    expect(banners.map((b) => b.title)).not.toContain("Hidden Pages");
+  });
+
+  test("parseGame merges Silver Palace events and banners with zero conflicts", async () => {
+    const docs = new Map([
+      ["silverpalace-game8-events", await Bun.file(`${eventsFixture}.html`).text()],
+      ["silverpalace-game8-banners", await Bun.file(`${bannersFixture}.html`).text()],
+    ]);
+    const merged = parseGame("silverpalace", docs, spNow);
+    expect(merged.events).toHaveLength(17);
+    expect(merged.conflicts).toHaveLength(0);
   });
 });

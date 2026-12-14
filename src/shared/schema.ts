@@ -23,6 +23,7 @@ export const GameId = z.enum([
   "nikke", // Goddess of Victory: Nikke
   "hi3", // Honkai Impact 3rd
   "pgr", // Punishing: Gray Raven
+  "silverpalace", // Silver Palace
   "miliastra", // Logical lane; source identities remain Genshin.
 ]);
 export type GameId = z.infer<typeof GameId>;
