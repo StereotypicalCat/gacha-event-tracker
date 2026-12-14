@@ -77,6 +77,8 @@ const CASES: Array<{ adapter: Adapter; fixture: string; now?: string }> = [
   { adapter: adapter("nikki-fandom-mira-journey"), fixture: "fixtures/nikki/fandom-mira-journey-2026-10-16", now: "2026-10-16T00:00:00.000Z" },
   // ZZZ's New Eridu City Fund history (same reader).
   { adapter: adapter("zzz-fandom-city-fund"), fixture: "fixtures/zzz/fandom-city-fund-2026-10-16", now: "2026-10-16T00:00:00.000Z" },
+  // ZZZ's Fandom Event schedule — adds live coverage when Game8's ZZZ table lags.
+  { adapter: adapter("zzz-fandom-events"), fixture: "fixtures/zzz/fandom-events-2026-12-14", now: "2026-12-14T00:00:00.000Z" },
 ];
 
 async function runAdapter(adapter: Adapter, fixture: string, now: string = NOW) {
@@ -1873,6 +1875,28 @@ describe("Infinity Nikki wiki (the fourth Fandom template)", () => {
     expect(shop?.type).toBe("shop");
     expect(shop?.summary).toBeTruthy();
   });
+
+  test("the page as of 2026-12-14 still holds finished Version 2.10 rows — recorded as lapsed", () => {
+    // Current Events was never emptied after Version 2.10 ended on 2026-11-26,
+    // while Upcoming Events says "There are no Events in this category." The
+    // template matches, every row has passed, and `statesNoEvents` is rightly
+    // false because Current Events still carries a populated table.
+    const page = wrapped(
+      section("Current Events", row("Ended 2.10 Task", "October 29, 2026 20:00 – November 26, 2026 03:59")) +
+      `<h2><span class="mw-headline" id="u">Upcoming Events</span></h2><p>There are no Events in this category.</p>`,
+    );
+    expect(fandomParser.canParse(page)).toBe(true);
+    expect(
+      nikki.parse(page, {
+        now: "2026-12-14T12:00:00.000Z",
+        sourceUrl: nikki.url,
+        sourceId: nikki.id,
+        game: nikki.game,
+      }),
+    ).toEqual([]);
+    expect(fandomParser.statesNoEvents?.(page)).toBe(false);
+    expect(nikki.lapsed?.recorded).toBe("2026-12-14");
+  });
 });
 
 describe("Infinity Nikki wiki between versions (the page states it is empty)", () => {
@@ -1997,5 +2021,69 @@ describe("Genshin Impact wiki (the fifth Fandom template)", () => {
     // Corroboration bonus applies to overlapping events (0.85 -> 0.95)
     const corroborated = result.events.filter((e) => e.confidence > 0.85);
     expect(corroborated.length).toBe(6);
+  });
+});
+
+describe("date-inversion guards and adapter validation", () => {
+  test("game8Parser skips contradictory end <= start rows without losing valid siblings", () => {
+    // Reproduces the 2026-12-14 HSR Game8 New Year typo ("12/23/2026 - 02/01/2026")
+    // across column, labelled, and start/end table shapes.
+    const html = `
+      <h2 class="a-header--2">Current Events</h2>
+      <h3 class="a-header--3">Upcoming Events</h3>
+      <table class="a-table">
+        <tr><th>Event</th><th>Duration</th></tr>
+        <tr><td>4.8 Gift of Odyssey</td><td>Start: 12/23/2026 - 02/01/2026 Log in for 7 days!</td></tr>
+        <tr><td>Planar Fissure</td><td>12/23/2026 - 01/05/2027</td></tr>
+      </table>
+      <h3 class="a-header--3">Labelled Invert</h3>
+      <table class="a-table">
+        <tr><th>Event Start</th><td>December 23, 2026</td></tr>
+        <tr><th>Event End</th><td>February 1, 2026</td></tr>
+      </table>
+      <table class="a-table">
+        <tr><th>Event</th><th>Duration</th></tr>
+        <tr><td>Rowspan Invert</td><th>Start</th><td>December 23, 2026</td></tr>
+        <tr><th>End</th><td>December 23, 2026</td></tr>
+      </table>`;
+    const events = game8Parser.parse(html, {
+      game: "hsr",
+      sourceId: "hsr-game8-events",
+      sourceUrl: "https://game8.co/games/Honkai-Star-Rail/archives/408749",
+      now: "2026-12-14T00:00:00.000Z",
+    });
+    expect(events.map((e) => e.title)).toEqual(["Planar Fissure"]);
+  });
+
+  test("toAdapter validates GachaEvent invariants at parse time", async () => {
+    const html = await Bun.file("fixtures/hsr/game8-events-2026-08-14.html").text();
+    const hsr = adapter("hsr-game8-events");
+    expect(() =>
+      hsr.parse(html, {
+        now: "not-an-iso-timestamp",
+        sourceUrl: hsr.url,
+        sourceId: hsr.id,
+        game: hsr.game,
+      }),
+    ).toThrow();
+  });
+});
+
+describe("Zenless Zone Zero Fandom wiki", () => {
+  const fixture = "fixtures/zzz/fandom-events-2026-12-14";
+
+  test("strips missing-banner File:...png red-link text before the caption", async () => {
+    const zzzFandom = adapter("zzz-fandom-events");
+    const events = await runAdapter(zzzFandom, fixture, "2026-12-14T00:00:00.000Z");
+    expect(events.map((e) => e.title)).toContain("Annihilation Simulacrum");
+    for (const e of events) {
+      expect(e.title).not.toMatch(/File:/i);
+    }
+  });
+
+  test("zzz-game8-events outranks zzz-fandom-events on priority to preserve existing Game8 IDs", () => {
+    expect(adapter("zzz-game8-events").priority).toBeGreaterThan(
+      adapter("zzz-fandom-events").priority,
+    );
   });
 });

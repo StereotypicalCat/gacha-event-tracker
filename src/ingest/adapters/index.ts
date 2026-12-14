@@ -1,4 +1,4 @@
-import type { GachaEvent, GameId } from "../../shared/schema.ts";
+import { GachaEvent, type GameId } from "../../shared/schema.ts";
 import { mergeEvents, type MergeResult } from "../merge.ts";
 import { parserById } from "../parsers/index.ts";
 import { sanitizeEvents } from "../sanitize.ts";
@@ -61,6 +61,9 @@ const SOURCES: SourceSpec[] = [
     game: "zzz",
     url: "https://game8.co/games/Zenless-Zone-Zero/archives/457176",
     parserId: "game8",
+    // Keeps existing Game8 event IDs authoritative when overlapping with Fandom,
+    // for the same localStorage-key reason as `genshin-game8-events`.
+    priority: 10,
   },
   {
     id: "endfield-game8-events",
@@ -114,6 +117,16 @@ const SOURCES: SourceSpec[] = [
     // Lower priority than the Game8 source above on purpose, and the comment
     // there says why: it is an identity question, not a quality one.
     url: "https://genshin-impact.fandom.com/api.php?action=parse&page=Event&prop=text&formatversion=2&format=json",
+    parserId: "fandom",
+  },
+  {
+    id: "zzz-fandom-events",
+    game: "zzz",
+    // Same MediaWiki `action=parse` surface and standard Fandom `robots.txt` as
+    // `zzz-fandom-city-fund` below, and the same `Event | Duration | Type(s)`
+    // template as `genshin-fandom-events`. Game8's ZZZ table went unupdated past
+    // the December 2026 patch transition while this page stayed current.
+    url: "https://zenless-zone-zero.fandom.com/api.php?action=parse&page=Event&prop=text&formatversion=2&format=json",
     parserId: "fandom",
   },
   {
@@ -241,6 +254,14 @@ const SOURCES: SourceSpec[] = [
     // and names no zone for it. See `parsers/fandom.ts` and docs/SOURCES.md § 11.
     url: "https://infinity-nikki.fandom.com/api.php?action=parse&page=Event&prop=text&formatversion=2&format=json",
     parserId: "fandom",
+    // Read on 2026-12-14: Upcoming Events states "There are no Events in this
+    // category.", while Current Events still holds Version 2.10 rows whose
+    // latest ended 2026-11-26. Kept registered so it recovers automatically
+    // when wiki editors update the page.
+    lapsed: {
+      recorded: "2026-12-14",
+      reason: "Current Events table stops at Version 2.10 (ended 2026-11-26)",
+    },
   },
   {
     id: "nikki-fandom-mira-journey",
@@ -373,10 +394,13 @@ function toAdapter(spec: SourceSpec): Adapter {
       //
       // `sanitizeEvents` logs to console.warn by default, so a repaired or
       // dropped event is never silent (AGENTS.md § Silent drops).
-      return sanitizeEvents(parser.parse(html, ctx), {
+      const sanitized = sanitizeEvents(parser.parse(html, ctx), {
         sourceId: ctx.sourceId,
         fallbackUrl: ctx.sourceUrl,
       }).events;
+      // Validate per source so any schema-violating event rejects this one
+      // adapter at the refresh parse gate rather than poisoning `build-feed`.
+      return sanitized.map((event) => GachaEvent.parse(event));
     },
   };
 }
