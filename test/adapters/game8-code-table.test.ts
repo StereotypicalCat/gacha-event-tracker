@@ -36,11 +36,18 @@ test("an expired table inside the active section is not read as current", async 
 
 test("a page that says it has no codes is an empty read it may store; a changed page is not", async () => {
   const uma = CODE_SOURCES.find((s) => s.game === "uma")!;
-  const html = await Bun.file(`${uma.fixture}.html`).text();
-  expect(
-    uma.parse(html, { now, sourceId: uma.id, sourceUrl: uma.url, game: "uma" }),
-  ).toEqual([]);
-  expect("statesNoEvents" in uma && uma.statesNoEvents(html)).toBe(true);
+  for (const date of ["2026-10-18", "2026-12-14"]) {
+    const html = await Bun.file(`fixtures/uma/game8-codes-${date}.html`).text();
+    expect(
+      uma.parse(html, {
+        now: `${date}T12:00:00.000Z`,
+        sourceId: uma.id,
+        sourceUrl: uma.url,
+        game: "uma",
+      }),
+    ).toEqual([]);
+    expect("statesNoEvents" in uma && uma.statesNoEvents(html)).toBe(true);
+  }
   expect(() =>
     parseGame8CodeTable(
       "<h2>Something else</h2>",
@@ -53,6 +60,28 @@ test("a page that says it has no codes is an empty read it may store; a changed 
       /^Active Redeem Codes for/i,
     ),
   ).toThrow("could not be identified");
+});
+
+test("past, expired, and previous h3 subsections inside an h2 codes section are skipped", () => {
+  const html =
+    "<h2>List of Codes</h2>" +
+    "<h3>All Active Redeem Codes</h3>" +
+    "<table><tr><td><input class='a-clipboard__textInput' value='LIVEUMA'></td><td>Carats x150</td></tr></table>" +
+    "<h3>Past Redeem Codes</h3>" +
+    "<table><tr><td><input class='a-clipboard__textInput' value='Grandmasters1201'></td><td>Toughness 30 x5</td></tr></table>" +
+    "<h3>Previous Redeem Codes</h3>" +
+    "<table><tr><td><input class='a-clipboard__textInput' value='OLDONE'></td><td>Carats x50</td></tr></table>";
+  const codes = parseGame8CodeTable(
+    html,
+    {
+      now: "2026-12-14T12:00:00.000Z",
+      sourceId: "uma-game8-codes",
+      sourceUrl: "https://game8.co/games/Umamusume-Pretty-Derby/archives/536130",
+      game: "uma",
+    },
+    /^List of Codes$/i,
+  );
+  expect(codes.map((c) => c.code)).toEqual(["LIVEUMA"]);
 });
 
 test("a reward shared with the code's cell, or listed with bullets, reads as text", () => {

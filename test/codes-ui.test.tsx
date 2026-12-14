@@ -47,7 +47,9 @@ test("every game with a codes source says where to redeem, linking only official
     const r = REDEEM[s.game];
     expect(r?.inGame.length ?? 0).toBeGreaterThan(0);
     if (r?.url)
-      expect(new URL(r.url).hostname).toMatch(/(^|\.)hoyoverse\.com$/);
+      expect(new URL(r.url).hostname).toMatch(
+        /(^|\.)(hoyoverse|cygames)\.com$/,
+      );
   }
 });
 
@@ -66,6 +68,11 @@ test("the Codes tab links the official redeem page, or gives the in-game route",
   const genshin = page("genshin");
   expect(genshin).toContain('href="https://genshin.hoyoverse.com/en/gift"');
   expect(genshin).toContain("Or in game:");
+  const uma = page("uma");
+  expect(uma).toContain(
+    'href="https://webstore.cygames.com/en/serialcode/umamusume_en"',
+  );
+  expect(uma).toContain("Or in game:");
   const wuwa = page("wuwa");
   expect(wuwa).not.toContain("Redeem on the official site");
   expect(wuwa).toContain("Redeem in game:");

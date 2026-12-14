@@ -18,6 +18,7 @@ function game8Table(
   url: string,
   heading: RegExp,
   statesNoCodes?: RegExp,
+  fixtureDate = "2026-10-18",
 ) {
   return {
     id: `${game}-game8-codes`,
@@ -26,7 +27,7 @@ function game8Table(
     parserId: "game8-code-table",
     minIntervalMs: SIX_HOURS_MS,
     priority: 0,
-    fixture: `fixtures/${game}/game8-codes-2026-10-18`,
+    fixture: `fixtures/${game}/game8-codes-${fixtureDate}`,
     parse: (html: string, ctx: ParseContext) =>
       parseGame8CodeTable(html, ctx, heading),
     ...(statesNoCodes
@@ -81,13 +82,14 @@ export const CODE_SOURCES = [
     "https://game8.co/games/Chaos-Zero-Nightmare/archives/557967",
     /^All Active Coupons$/i,
   ),
-  // Global Umamusume has had no public codes yet; the page says so, and that
-  // statement (not an empty table) is what lets an empty read be stored.
+  // When Global Umamusume has no active codes, the page states so above its
+  // Past Redeem Codes archive; that statement lets an empty read be stored.
   game8Table(
     "uma",
     "https://game8.co/games/Umamusume-Pretty-Derby/archives/536130",
     /^List of Codes$/i,
-    /No Publicly Released Codes Yet/i,
+    /(?:No Publicly Released Codes Yet|no active redeem codes)/i,
+    "2026-12-14",
   ),
 ];
 // Fetch policy only depends on source identity, interval and parse count. Event adapters keep

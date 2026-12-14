@@ -65,8 +65,9 @@ export const REDEEM: Partial<Record<GameId, Redeem>> = {
     checked: "2026-10-18",
   },
   uma: {
+    url: "https://webstore.cygames.com/en/serialcode/umamusume_en",
     inGame: "Menu → Enter Code",
     source: "https://game8.co/games/Umamusume-Pretty-Derby/archives/536130",
-    checked: "2026-10-18",
+    checked: "2026-12-14",
   },
 };
