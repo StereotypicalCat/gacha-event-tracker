@@ -53,15 +53,15 @@ note only says where to start.
   04:00 default unverified). Its battle pass, Truthfinder's Warrant, read as ending 2027-02-17 at
   about 03:00 UTC (64d 6h left at 20:18 UTC on 2026-12-14), but no page dates it, so the app does not
   show the window; the 12,000 weekly EXP cap is a routine.
-- [ ] **Silver Palace story events end about 19 hours after the app says** (owner's in-game timers,
-  Europe, 2026-12-14 20:25 UTC). Major Cases (Game8: `Burned to Cinders`), Curious Deduction (`The
-  Resurrection Mystery`) and both Private Requests read 41d 1h, ending 21:25–22:25 UTC on 2027-01-24.
-  Game8 prints only `January 24, 2027`, so the app ends them at that morning's 04:00 reset. Needs an
-  exact time stated somewhere: in game, or on a page. Private Requests (companion stories; Gratia and
-  Cynthia II, Captain Kaboom and Lorin) are on no page we read. Checked and correct, from the same
-  session: Opening Sign In (24 Jan, 04:00 reset); The Ant's Revenge and Her Heart, the Flames Within
-  (4 Jan, 11:59 server time, fixed in `f3274ee`); the monthly Shot shop (the 1st). Fortnight of
-  Deduction, A Tale of Growth, Assistant Appointment and City Wanderer's Guide are permanent.
+- [ ] **Silver Palace's Private Requests are on no page we read** (owner's in-game check, Europe,
+  2026-12-14). Both run with Major Cases until 2027/01/25 05:59:59 UTC+8 (companion stories: Gratia and
+  Cynthia II; Captain Kaboom and Lorin). Add them if Game8 or another source lists them. The launch
+  window's end itself is now in `CONFIRMED_ENDS` for Burned to Cinders, The Resurrection Mystery and
+  Starlight Gleaning, from the in-game notice; prune those entries after 2027-01-25. Checked and
+  correct in the same session: Opening Sign In (24 Jan, 04:00 reset); The Ant's Revenge and Her Heart,
+  the Flames Within (4 Jan, 11:59 server time, fixed in `f3274ee`); the monthly Shot shop (the 1st).
+  Fortnight of Deduction, A Tale of Growth, Assistant Appointment and City Wanderer's Guide are
+  permanent. Starlight Gleaning was not visible in game on 2026-12-14; only the notice dates it.
 - [ ] **Redesign Settings → Your own events and games** (owner, 2026-10-17: “the split-up from
   the mockup is nice, but I guess it needs a bigger design”). Deferred on purpose: it works as well
   as it does today, which is enough for now. Direction from the owner: a heading per game you

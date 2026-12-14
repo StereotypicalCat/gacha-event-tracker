@@ -12,6 +12,7 @@
 import { ADAPTERS } from "../src/ingest/adapters/index.ts";
 import { applyArticleEnds, applyArticleSummaries, type StatedEnd } from "../src/ingest/articleEnds.ts";
 import { ARTICLE_DIRS, ArticleStore } from "../src/ingest/articleStore.ts";
+import { applyConfirmedEnds, CONFIRMED_ENDS } from "../src/ingest/confirmedEnds.ts";
 import { liveCount, sourceHealth } from "../src/ingest/health.ts";
 import { mergeEvents } from "../src/ingest/merge.ts";
 import { SnapshotStore, freshnessAt, pickFixture } from "../src/ingest/snapshots.ts";
@@ -151,7 +152,13 @@ for (const [game, groups] of byGame) {
       summaries,
     );
   }
-  events.push(...withArticles);
+  // Last: an end the owner read in game, only while the source still prints
+  // the day it was read against (`src/ingest/confirmedEnds.ts`).
+  events.push(
+    ...applyConfirmedEnds(withArticles, CONFIRMED_ENDS, (line) =>
+      console.log(`  ! confirmed end: ${line}`),
+    ),
+  );
   conflictCount += merged.conflicts.length;
   conflictCount += merged.classificationConflicts.length;
   for (const c of merged.classificationConflicts) console.warn(`  ! classification conflict: "${c.kept.title}" between ${c.kept.sourceId} and ${c.rejected.sourceId}; routing left unresolved`);

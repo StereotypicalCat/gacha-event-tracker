@@ -783,6 +783,21 @@ small, evidenced article-family resolver supports old feeds/saved snapshots;
 unknown content stays in its original category. See DATA-MODEL's source identity
 section and the 2026-11-01 content-classification design.
 
+## Confirmed ends (2026-12-14)
+
+Some sources print only a date for an event that ends mid-day. Silver Palace's Game8 page gives
+`January 24, 2027` for its launch story events and `January 25` for Starlight Gleaning, and the
+day-precision reading (that game-day's 04:00 reset) put them 19 hours early and 5 hours **late** on
+Europe. The game's own notice states the minute: `2027/01/25 05:59:59 UTC+8`.
+
+`CONFIRMED_ENDS` (`src/ingest/confirmedEnds.ts`) holds such ends, read in game by the owner, and
+`applyConfirmedEnds` runs last in `scripts/build-feed.ts`, after the merge and the article ends. It is
+held to the routines' bar (a cited page, the day read, a note on what was seen) and is narrower in two
+ways. It applies only while the source still prints `sourceDay` at day precision; once the source moves
+the date or states a time, the correction stands down and the build logs `! confirmed end:`. And it
+writes only the end, as one instant for every region, never `id` or `startsAt`. Prune an entry once
+its event has ended.
+
 ## Article ends (2026-11-07)
 
 Fandom's Genshin `Event` table prints a date, and the same date can mean 03:59 server time, 14:59,

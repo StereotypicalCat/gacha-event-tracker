@@ -1297,6 +1297,11 @@ to an open page). Four things hold it up:
   `{ unit: "version" }` resets only at a recorded `end`; the `VERSION_DAYS` estimate is printed and
   never acted on — the *never invent a date* rule. So **add each version's end when it is announced
   or read in game**, with the next version's number; until then the shop routines hold their count.
+- **An end read in game corrects a date-only source, and only while that source still says the same
+  day.** `CONFIRMED_ENDS` (`src/ingest/confirmedEnds.ts`, owner, 2026-12-14) is cited like `ROUTINES`,
+  applied last in the build, and stands down with a logged warning the moment the source moves its
+  date or states a time, because a stale hand-kept figure must never outrank a fresher page. It writes
+  the end only; never an ID. `docs/INGESTION.md` § Confirmed ends.
 - **A game's routines stay together.** The separate daily panel keeps direct ticks; grouped
   routines use per-game/server summaries. Collapse policy is configurable and focus can expand a
   group without changing that saved policy. Timeline reset strips sit next to their game's events.
