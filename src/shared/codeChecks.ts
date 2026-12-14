@@ -18,8 +18,4 @@ export interface CodeCheck {
   checked: string;
 }
 
-export const CODE_CHECKS: readonly CodeCheck[] = [
-  { game: "genshin", code: "Y1INABQB6DEX", checked: "2026-10-20" },
-  { game: "genshin", code: "2BJ64QRZ7RT8", checked: "2026-10-20" },
-  { game: "genshin", code: "PLDXIB886Y1S", checked: "2026-10-20" },
-];
+export const CODE_CHECKS: readonly CodeCheck[] = [];
