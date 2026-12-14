@@ -13,10 +13,9 @@
  *                        but stale events beat a blank screen
  *
  * Serving the shell cache-first is also what makes a deploy invisible: the
- * reader this app is built for leaves the tab open for days, so without a
- * deliberate handshake they keep running the bundle they first loaded. So this
- * worker installs quietly, waits, and steps in only when the page asks — see
- * `message` below and src/client/state/useAppUpdate.ts.
+ * reader this app is built for leaves the tab open for days, so they would keep
+ * running the bundle they first loaded. So a new worker takes over as soon as
+ * it has installed and reloads open tabs into the new build — see `install`.
  */
 
 /*
@@ -54,26 +53,52 @@ const FONT_HOSTS = new Set(["fonts.googleapis.com", "fonts.gstatic.com"]);
 /** What a page sends to ask a waiting worker to take over now. */
 const SKIP_WAITING = "skip-waiting";
 
+/*
+ * Whether this worker is replacing another, decided at install: by activate,
+ * `registration.active` is this worker. A first install has nothing open to
+ * bring forward — the page that registered it is already the newest build.
+ */
+let replacing = false;
+
 self.addEventListener("install", (event) => {
-  // No skipWaiting here. Taking over an open page unasked means the running
-  // bundle and the cached shell come from two different builds, and the reader
-  // is told nothing about either. A first install has no worker to wait for and
-  // activates immediately regardless.
-  event.waitUntil(precache());
+  replacing = self.registration.active != null;
+  // Take over without waiting for the reader (owner's decision, 2026-12-14).
+  // Waiting stranded readers whose old bundle could not read a newer feed: it
+  // showed "could not open", where the update notice never renders, and a
+  // reload never releases a waiting worker, so Try again brought back the same
+  // broken bundle until every tab was closed. The old bundle cannot be fixed;
+  // only the worker it downloads can.
+  event.waitUntil(precache().then(() => self.skipWaiting()));
 });
 
 self.addEventListener("activate", (event) => {
-  event.waitUntil(
-    caches
-      .keys()
-      .then((keys) =>
-        Promise.all(
-          keys.filter((k) => k !== CACHE_NAME).map((k) => caches.delete(k)),
-        ),
-      )
-      .then(() => self.clients.claim()),
-  );
+  const claimed = caches
+    .keys()
+    .then((keys) =>
+      Promise.all(
+        keys.filter((k) => k !== CACHE_NAME).map((k) => caches.delete(k)),
+      ),
+    )
+    .then(() => self.clients.claim());
+  event.waitUntil(claimed);
+  // Started once claimed but deliberately outside waitUntil: a reload's fetch
+  // is held until activation finishes, so awaiting it here deadlocks — the
+  // worker sits in "activating" and the tab freezes (seen in Chrome).
+  if (replacing) void claimed.then(reloadOpenTabs, () => {});
 });
+
+/**
+ * Reload every open tab into the build this worker just cached.
+ *
+ * Claiming alone would leave each tab running the old bundle against the new
+ * cache, and leave a stuck tab stuck. Nothing a reader marks or ticks lives in
+ * the page — it is in localStorage — so a reload costs scroll position and any
+ * half-typed form, once per deploy. A tab that cannot be navigated is skipped.
+ */
+async function reloadOpenTabs() {
+  const tabs = await self.clients.matchAll({ type: "window" });
+  await Promise.allSettled(tabs.map((tab) => tab.navigate(tab.url)));
+}
 
 /**
  * Store the shell this worker was built with.
@@ -99,10 +124,10 @@ async function precache() {
 /**
  * The one thing a page can ask of a worker that is waiting: step in now.
  *
- * Sent when the reader taps Reload on the update notice. The page reloads on
- * `controllerchange` rather than on send, so this message is the whole
- * handshake — and it exists only because the reader asked, which is why
- * `install` does not do it unprompted.
+ * Sent when the reader taps Reload on the update notice, and by Try again on
+ * the could-not-open screen. `install` now takes over on its own, so this is
+ * the fallback for a worker that is somehow still waiting, and the handshake
+ * bundles from before 2026-12-14 still send.
  */
 self.addEventListener("message", (event) => {
   const data = event.data;

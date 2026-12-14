@@ -458,11 +458,13 @@ nothing saying why. **Presenting an old app as current is the same failure as pr
 as current** (F7), so it is disclosed the same way: a notice on any screen, with one action that
 reloads into the new version.
 
-It is an offer, not a swap. The app never reloads itself — doing so mid-sentence while someone types
-in their own event (F13) would cost them work to save the app a tap. It says what a reload costs
-(their place on the page) and what it does not (everything they have marked, typed or ticked lives in
-`localStorage`, not in the bundle). Dismissing is free and the offer returns on the next load, which
-is also why it need not nag.
+Since 2026-12-14 it is a swap, not an offer (owner's decision). A new version takes over as soon as
+it has downloaded and reloads open tabs into itself. Waiting for a tap stranded readers whose old
+version could not read a newer feed: that version showed "could not open", where no notice renders,
+and a plain reload never brings a waiting version in. The cost is accepted knowingly: a reload per
+deploy loses the reader's place on the page and any half-typed form (F13), never what they have
+marked, typed and saved, or ticked, which lives in `localStorage`. The notice remains as the
+fallback for a version that is somehow still waiting.
 
 A first install is not an update and is not announced — nothing is being replaced, and telling a
 first-time reader a new version is available would be false. Neither is a feed refresh: new events

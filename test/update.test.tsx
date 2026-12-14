@@ -20,8 +20,7 @@ import {
  * a copied script, the hook is a module, the build stamps one from the other —
  * so what is pinned here is each seam between them: the message the page sends
  * is the message the worker answers, the placeholder the build replaces is the
- * one the worker carries, and a worker that installs does not take over on its
- * own.
+ * one the worker carries, and an update takes over and reloads open tabs.
  */
 
 // ---------------------------------------------------------------------------
@@ -30,7 +29,7 @@ import {
 
 type Listener = (event: Record<string, unknown>) => void;
 
-async function loadWorker(build = "abcdef123456") {
+async function loadWorker(build = "abcdef123456", replacing = true, navigationsSettle = true) {
   const source = injectBuild(
     await Bun.file(new URL("../src/client/sw.js", import.meta.url)).text(),
     build,
@@ -38,6 +37,17 @@ async function loadWorker(build = "abcdef123456") {
 
   const listeners = new Map<string, Listener[]>();
   const calls = { skipWaiting: 0, claim: 0 };
+  const navigated: string[] = [];
+  // A real navigation's fetch is held until activation finishes, so its promise
+  // cannot settle inside activate's waitUntil; `false` models exactly that.
+  const go = (u: string) => {
+    navigated.push(u);
+    return navigationsSettle ? Promise.resolve() : new Promise<void>(() => {});
+  };
+  const windows = [
+    { url: "https://example.test/app/#settings", navigate: (u: string) => go(u) },
+    { url: "https://example.test/app/", navigate: (u: string) => go(u) },
+  ];
   const opened: string[] = [];
   const fetched: Request[] = [];
   const stores = new Map<string, Map<string, Response>>();
@@ -59,7 +69,11 @@ async function loadWorker(build = "abcdef123456") {
   };
 
   const self: Record<string, unknown> = {
-    registration: { scope: "https://example.test/app/" },
+    registration: {
+      scope: "https://example.test/app/",
+      // A worker already in charge is what makes this install an update.
+      active: replacing ? { state: "activated" } : null,
+    },
     location: { origin: "https://example.test" },
     addEventListener: (type: string, fn: Listener) => {
       listeners.set(type, [...(listeners.get(type) ?? []), fn]);
@@ -71,6 +85,7 @@ async function loadWorker(build = "abcdef123456") {
       claim: async () => {
         calls.claim += 1;
       },
+      matchAll: async (opts: { type?: string }) => (opts?.type === "window" ? windows : []),
     },
   };
 
@@ -94,17 +109,46 @@ async function loadWorker(build = "abcdef123456") {
     await Promise.all(kept);
   };
 
-  return { dispatch, self, calls, opened, fetched, stores };
+  return { dispatch, self, calls, opened, fetched, stores, navigated };
 }
 
 describe("the service worker's side of an update", () => {
-  test("installing does not take over the page on its own", async () => {
+  test("an update takes over at once and reloads the open tabs into it", async () => {
+    // Waiting for the reader's tap stranded readers whose old bundle could not
+    // read a newer feed: that bundle showed "could not open", where no notice
+    // renders, and a reload never releases a waiting worker (2026-12-14). The
+    // owner chose a reload per deploy over a reader who cannot get back in.
     const w = await loadWorker();
     await w.dispatch("install");
-    // The whole point: the reader is asked first. A worker that claims the page
-    // at install leaves the running bundle and the cached shell on two
-    // different builds and says nothing about either.
-    expect(w.calls.skipWaiting).toBe(0);
+    expect(w.calls.skipWaiting).toBe(1);
+    await w.dispatch("activate");
+    expect(w.calls.claim).toBe(1);
+    expect(w.navigated).toEqual([
+      "https://example.test/app/#settings",
+      "https://example.test/app/",
+    ]);
+  });
+
+  test("activation does not wait for the reloads it starts", async () => {
+    // Awaiting them deadlocked in Chrome: the reload waits for activation, the
+    // activation waited for the reload, and the tab froze (caught in a browser
+    // run of the stuck-reader rescue, 2026-12-14).
+    const w = await loadWorker("abcdef123456", true, false);
+    await w.dispatch("install");
+    const settled = await Promise.race([
+      w.dispatch("activate").then(() => "settled"),
+      new Promise((r) => setTimeout(() => r("hung"), 200)),
+    ]);
+    expect(settled).toBe("settled");
+    await Promise.resolve();
+    expect(w.navigated.length).toBe(2);
+  });
+
+  test("a first install reloads nothing: the page is already the newest", async () => {
+    const w = await loadWorker("abcdef123456", false);
+    await w.dispatch("install");
+    await w.dispatch("activate");
+    expect(w.navigated).toEqual([]);
   });
 
   test("takes over when the page asks it to", async () => {

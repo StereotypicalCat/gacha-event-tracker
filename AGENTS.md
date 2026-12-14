@@ -1138,13 +1138,15 @@ like a tightening and would arm every future game removal to erase reader data o
 ## Shipping a new version
 
 The shell is cached cache-first, so a reader with the tab open keeps the bundle they first loaded.
-An old app presented as current is the same failure as old events presented as current, so a waiting
-version is disclosed and reloaded on a tap (PRD F14, `docs/ARCHITECTURE.md` § Shipping a new version
-to an open page). Four things hold it up:
+An old app presented as current is the same failure as old events presented as current, so a new
+worker takes over as soon as it installs and reloads open tabs into the new build
+(`docs/ARCHITECTURE.md` § Shipping a new version to an open page). Four things hold it up:
 
-- **`sw.js` must not `skipWaiting()` on install.** It activates only on the `skip-waiting` message
-  the reader's tap sends. Claiming an open page unasked runs the old bundle against the new cache and
-  says nothing.
+- **`sw.js` takes over on install and reloads open tabs on activate (owner's decision, 2026-12-14).**
+  It used to wait for the reader's tap. That stranded readers whose old bundle could not read a newer
+  feed: the could-not-open screen shows no update notice, and a reload never releases a waiting
+  worker. The old bundle cannot be patched after the fact; only the worker it downloads can, so do
+  not put the wait back. A first install reloads nothing.
 - **`__BUILD__` must stay in `sw.js`.** `scripts/build-static.ts` substitutes a hash of the built
   shell for it, which is what makes a deploy's worker bytes differ and therefore detectable. It
   throws if the placeholder is gone — do not "fix" that by dropping the substitution. There is no
@@ -1152,7 +1154,10 @@ to an open page). Four things hold it up:
   discard the stored feed an offline reader is reading.
 - **The feed is not part of the build id.** It changes twice a day and needs no reload; announcing it
   as a new version teaches readers to dismiss the notice unread.
-- **The app never reloads itself.** Someone may be mid-way through typing an event in.
+- **The page never reloads itself; only a deploy does.** Someone may be mid-way through typing an
+  event in, and a deploy reload costs them that form — accepted, once per deploy, over a reader who
+  cannot get back in. Nothing else may reload the page unasked. The feed also tolerates games the
+  bundle does not know (`dropUnknownGames`), so a new game never needs a reload to stay readable.
 
 ## Conventions
 
