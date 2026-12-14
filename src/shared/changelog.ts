@@ -51,6 +51,14 @@ export const KIND_LABEL: Record<Entry["kind"], string> = {
 
 export const ENTRIES: Entry[] = [
   {
+    id: "game8-trials-and-endfield-grid",
+    date: "2026-12-14",
+    kind: "fix",
+    title: "Character trials and Endfield's Combat Drills now appear from Game8",
+    body: "Star Rail's Aptitude Showcase, Chaos Zero Nightmare's Virtual Tactical Simulation trials, and Endfield's dated Version 1.7 schedule grid (including Combat Drills) are now read from their Game8 event pages.",
+    ref: "4b4c718",
+  },
+  {
     id: "silver-palace",
     date: "2026-12-14",
     kind: "games",
