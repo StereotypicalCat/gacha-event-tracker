@@ -173,7 +173,7 @@ src/shared/       schema.ts (the contract), time.ts, daily.ts, effort.ts, games.
                   custom.ts — reader-authored games and events, and their key spaces
 src/ingest/       html.ts, dates.ts (sixteen formats), merge.ts, sanitize.ts, robots.ts, snapshots.ts
                   health.ts — which of the three empties a source's zero was; pure
-                  articleEnds.ts, articleStore.ts — the end a Genshin article states, and where it is kept
+                  articleEnds.ts, articleStore.ts — the end and description a Genshin or ZZZ article states, and where it is kept
   parsers/        game8.ts, wikigg.ts, akwiki.ts, fandom.ts, bawiki.ts, holodori.ts, iopwiki.ts,
                   stellasora.ts, arustats.ts, karendar.ts — keyed by SITE, not game
   adapters/       index.ts — SOURCES registry binding url+game+parser, and the sanitize seam
@@ -229,12 +229,12 @@ These come from how gacha games actually schedule things, and they cause most bu
   deadline they were counting down to vanish on its last day. So `latestBoundaryMs` answers the same
   question for the *last* region, and `bawiki.ts` and three branches of `fandom.ts` ask it. Nothing
   stored changes: it is one comparison, not a resolved boundary written to the feed.
-  **Genshin and Miliastra rows do better than that reading when they can.** Fandom's table prints a
+  **Genshin, Miliastra and ZZZ Fandom rows do better than that reading when they can.** Fandom's table prints a
   date, and on 2026-11-07 that date meant 03:59 server time on nine live rows, 14:59 or 17:59 on four
   and 05:59 GMT+8 on two: up to 14 hours early and 5 late. So the refresh keeps each row's article
   and the build applies the end its infobox states, after the merge (`src/ingest/articleEnds.ts`,
-  `docs/INGESTION.md` § Article ends). The reset reading stays as the fallback, and it is still the
-  only one for every other game.
+  `docs/INGESTION.md` § Article ends). ZZZ's Fandom rows get the same treatment since 2026-12-14.
+  The reset reading stays as the fallback, and it is still the only one for every other game.
 - **Patch cycles are ~6 weeks, and a span over a year is a parse error rather than a long event.**
   `test/adapters/game8.test.ts` rejects one across every fixture. Two corrections to what this rule
   used to say, both load-bearing:
@@ -421,7 +421,8 @@ Sources are community wikis. Treat them as a guest would:
   the shape an edge network throttles, and what a burst looks like from the far end regardless of
   our intent.
 - Send `If-None-Match` / `If-Modified-Since`; treat `304` as "skip, unchanged".
-- **Genshin event articles are the one exception to one request per source**, and they are bounded
+- **Genshin and ZZZ event articles are the one exception to one request per source** (`ARTICLE_DIRS`;
+  ZZZ's added 2026-12-14 at the owner's request, for descriptions), and they are bounded
   rather than open-ended: only rows the table lists now, only the lead section, one request per
   article per 6 hours at most, under the same robots gate, per-host spacing and User-Agent. `--force`
   does not reach them.

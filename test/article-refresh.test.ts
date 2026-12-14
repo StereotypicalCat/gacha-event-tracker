@@ -218,6 +218,15 @@ test("the requested URL carries the decoded title, section=0, and the runner Use
   expect(calls[0]!.userAgent).toBe("test-agent");
 });
 
+test("another wiki's articles are asked of that wiki", async () => {
+  const { done, calls } = run(() => new Response(WITH_TIME), {
+    titles: ["Lost_in_a_Theatrical_Dream"],
+    host: "zenless-zone-zero.fandom.com",
+  });
+  await done;
+  expect(new URL(calls[0]!.url).host).toBe("zenless-zone-zero.fandom.com");
+});
+
 test("the same title twice is one request", async () => {
   const { done, calls } = run(() => new Response(WITH_TIME), { titles: [TITLE, TITLE] });
   await done;
@@ -301,15 +310,15 @@ function runner(page: string, respondArticle: () => Response, over: Partial<Refr
     rebuildFeed: async () => {
       rebuilds.count += 1;
     },
-    articleSourceId: FANDOM_ID,
+    articleSourceIds: [FANDOM_ID],
     ...over,
   };
   return { opts, urls, rebuilds, store };
 }
 
-test("article reads run only with articleSourceId set; existing callers are unaffected", async () => {
+test("article reads run only with articleSourceIds set; existing callers are unaffected", async () => {
   const { opts, urls } = runner(`<row>${ROW}</row>`, () => new Response(WITH_TIME));
-  const { articleSourceId: _omit, ...without } = opts;
+  const { articleSourceIds: _omit, ...without } = opts;
   await runRefresh(without);
   expect(urls.length).toBe(1);
 });

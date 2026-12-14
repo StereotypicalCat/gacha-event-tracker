@@ -1,5 +1,6 @@
 /**
- * Keep Genshin event articles beside the snapshots (spec decisions 5, 6 and 12).
+ * Keep Fandom event articles beside the snapshots (spec decisions 5, 6 and 12):
+ * Genshin's, and since 2026-12-14 ZZZ's, for their stated ends and descriptions.
  *
  * Nothing here can fail a refresh or touch a source's failure streak: an article
  * only ever improves a row, and a row without one is exactly what it was. What a
@@ -10,11 +11,13 @@ import { articleDue, type ArticleStore } from "../src/ingest/articleStore.ts";
 import type { FetchLike } from "../src/ingest/robots.ts";
 import type { RobotsGate } from "./refresh-sources.ts";
 
-const HOST = "genshin-impact.fandom.com";
+const DEFAULT_HOST = "genshin-impact.fandom.com";
 const DEFAULT_HOST_GAP_MS = 2_000;
 
 export interface RefreshArticlesInput {
   titles: readonly string[];
+  /** The wiki the titles belong to; Genshin's when unset. */
+  host?: string;
   store: ArticleStore;
   robots: RobotsGate;
   fetchImpl: FetchLike;
@@ -34,9 +37,9 @@ export interface RefreshArticlesInput {
   assumedRobots: Set<string>;
 }
 
-export function articleUrl(title: string): string {
+export function articleUrl(title: string, host = DEFAULT_HOST): string {
   return (
-    `https://${HOST}/api.php?action=parse&page=${encodeURIComponent(title)}` +
+    `https://${host}/api.php?action=parse&page=${encodeURIComponent(title)}` +
     "&prop=text&section=0&formatversion=2&format=json"
   );
 }
@@ -63,6 +66,7 @@ export async function refreshArticles(
   input: RefreshArticlesInput,
 ): Promise<{ changed: number; warnings: string[] }> {
   const { store, log } = input;
+  const HOST = input.host ?? DEFAULT_HOST;
   const titles = [...new Set(input.titles)];
   const nowIso = input.now().toISOString();
   const nowMs = input.now().getTime();
@@ -77,7 +81,7 @@ export async function refreshArticles(
       continue;
     }
 
-    const url = articleUrl(title);
+    const url = articleUrl(title, HOST);
     const failed = async (why: string) => {
       await store.recordAttempt(title, nowIso);
       warnings.push(`${label}: ${why}; keeping what is stored`);

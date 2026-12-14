@@ -1148,13 +1148,14 @@ expand `zzz-fandom-events`:
 
 - **`zzz-fandom-events` (`zenless-zone-zero.fandom.com/wiki/Event` via `api.php?action=parse`):**
   `Upcoming` is currently empty and `Current` holds 8 rows under `Event | Duration | Type(s)` —
-  there is no description column, so every row emits `summary: null` unless enriched from its own
-  `/wiki/<Event>` article (using the bounded article-store pattern `scripts/refresh-articles.ts`
-  already runs for Genshin). Five rows carry closed date ranges (`Myriad Endgame`,
+  there is no description column, so every row emits `summary: null`. Since 2026-12-14 each row's
+  own `/wiki/<Event>` article is read by the bounded article reader (`scripts/refresh-articles.ts`,
+  `ARTICLE_DIRS`) for the in-game description in its lead and its infobox end. Five rows carry closed date ranges (`Myriad Endgame`,
   `Annihilation Simulacrum`, `All-New Program`, `Lost in a Theatrical Dream`, `The Final Callback`)
   and three carry open-ended `<start> – TBA` durations (`ChaPanda × Zenless Zone Zero` Sep 2025,
   `Battle Trial: Tidal Wave` Mar 2026, and `Zenless Zone Zero x Honkai: Star Rail` Dec 2, 2026),
-  which `fandom.ts`'s closed-range `parseFullRange` check currently skips.
+  which `fandom.ts`'s closed-range `parseFullRange` check skips. The owner chose on 2026-12-14 to
+  keep them excluded, so long-running modes like `Battle Trial: Tidal Wave` do not clutter the list.
 - **Game8 ZZZ Banners (`https://game8.co/games/Zenless-Zone-Zero/archives/435687`, "Zenless Zone
   Zero Banner Schedule | Current and Upcoming Signal Searches"):** HTTP `200`, permitted by
   `game8.co/robots.txt`, and actively maintained in static HTML tables (`Current Signal Search

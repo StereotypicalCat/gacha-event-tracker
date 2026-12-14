@@ -135,10 +135,10 @@ scripts/
   build-static.ts       shell + worker into public/, build-stamped ✓ built
   parse-fixture.ts      run one adapter offline                   ✓ built
   refresh-sources.ts    fetch, cache, rebuild                      ✓ built
-  refresh-articles.ts   Genshin event articles, for exact ends     ✓ built
+  refresh-articles.ts   Genshin and ZZZ event articles, for ends and descriptions ✓ built
 fixtures/<game>/        checked-in raw HTML + expected parse output
 snapshots/              the current page per source, rewritten by refresh
-  articles/             Genshin event articles' lead sections, rewritten by refresh
+  articles/             Genshin and ZZZ event articles' lead sections, rewritten by refresh
 ```
 
 ## Request paths

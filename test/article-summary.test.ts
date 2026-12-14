@@ -89,3 +89,10 @@ test("each article source keeps its own directory, and Genshin's stays where it 
   expect(new ArticleStore("/tmp/x").dir).toBe("/tmp/x/articles/genshin-fandom");
   expect(new ArticleStore("/tmp/x", "zzz-fandom").dir).toBe("/tmp/x/articles/zzz-fandom");
 });
+
+test("a link inside the description leaves no gap before punctuation", () => {
+  const body = JSON.stringify({
+    parse: { text: '<div class="description-content">Upon returning to <a href="/wiki/Fontaine">Fontaine</a>, you run into<br />two old friends.</div>' },
+  });
+  expect(parseArticleSummary(body)).toBe("Upon returning to Fontaine, you run into two old friends.");
+});

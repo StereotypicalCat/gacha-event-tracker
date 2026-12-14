@@ -53,7 +53,7 @@ import { CODE_SOURCES, type RefreshSource } from "../src/ingest/codes/registry.t
 const REFRESH_SOURCES: readonly RefreshSource[] = [...ADAPTERS, ...CODE_SOURCES];
 import { RobotsCache, type FetchLike } from "../src/ingest/robots.ts";
 import { articleTitle } from "../src/ingest/articleEnds.ts";
-import { ArticleStore } from "../src/ingest/articleStore.ts";
+import { ARTICLE_DIRS, ArticleStore } from "../src/ingest/articleStore.ts";
 import { refreshArticles } from "./refresh-articles.ts";
 import { decodeBody, SnapshotStore } from "../src/ingest/snapshots.ts";
 
@@ -157,10 +157,11 @@ export interface RefreshOptions {
   timeoutMs: number;
   log: (line: string) => void;
   /**
-   * The source whose rows have articles worth reading for an exact end. Unset
-   * reads none. `--force` deliberately does not reach these (spec decision 6).
+   * The sources whose rows have articles worth reading for an exact end and an
+   * in-game description (`ARTICLE_DIRS`). Unset reads none. `--force`
+   * deliberately does not reach these (spec decision 6).
    */
-  articleSourceId?: string;
+  articleSourceIds?: readonly string[];
   /** Called once when something changed. Null skips the rebuild (tests). */
   rebuildFeed: (() => Promise<void>) | null;
 }
@@ -300,12 +301,16 @@ export async function runRefresh(
   }
 
   // After every source had its turn, so an article can never cost a page one.
-  const articleSource = selected.find((a) => a.id === options.articleSourceId);
-  if (articleSource !== undefined) {
+  for (const articleSource of selected.filter((a) =>
+    (options.articleSourceIds ?? []).includes(a.id),
+  )) {
     try {
       const snapshot = await options.store.read(articleSource.id);
       if (snapshot !== null) {
-        const articles = new ArticleStore(options.store.root);
+        const articles = new ArticleStore(
+          options.store.root,
+          ARTICLE_DIRS[articleSource.id] ?? articleSource.id,
+        );
         // With the stored ends, as the feed build does: on a row's last day they
         // are what keeps it listed, and an unlisted article gets deleted.
         const rows = (articleSource.parse as Adapter["parse"])(snapshot.html, {
@@ -315,9 +320,14 @@ export async function runRefresh(
           game: articleSource.game,
           articleEnds: await articles.readEnds(),
         });
-        const titles = rows.flatMap((row) => articleTitle(row.sourceUrl) ?? []);
+        // Only articles on the source's own wiki: the host is where they are asked.
+        const host = new URL(articleSource.url).hostname;
+        const titles = rows.flatMap((row) =>
+          new URL(row.sourceUrl).hostname === host ? (articleTitle(row.sourceUrl) ?? []) : [],
+        );
         const result = await refreshArticles({
           titles,
+          host,
           store: articles,
           robots: options.robots,
           fetchImpl: options.fetchImpl,
@@ -330,7 +340,7 @@ export async function runRefresh(
           requestedHosts: cycle.requestedHosts,
           assumedRobots: cycle.assumedRobots,
         });
-        summary.articlesChanged = result.changed;
+        summary.articlesChanged += result.changed;
         summary.warnings.push(...result.warnings);
       }
     } catch (error) {
@@ -1030,7 +1040,7 @@ async function main(): Promise<number> {
     timeoutMs: 20_000,
     log: (line) => console.log(line),
     rebuildFeed: args.dryRun || !args.rebuild ? null : rebuildFeedViaScript,
-    articleSourceId: "genshin-fandom-events",
+    articleSourceIds: Object.keys(ARTICLE_DIRS),
   });
 
   console.log(

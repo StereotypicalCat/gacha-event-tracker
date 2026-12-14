@@ -164,7 +164,8 @@ export function parseArticleSummary(body: string): string | null {
   if (typeof rendered !== "string") return null;
   const box = DESCRIPTION.exec(rendered)?.[1];
   if (box === undefined) return null;
-  const summary = text(box);
+  // Inline tags (links) join words; only a line break separates them.
+  const summary = text(box.replace(/<br\s*\/?>/gi, " ").replace(/<[^>]*>/g, ""));
   return summary.length === 0 ? null : summary;
 }
 

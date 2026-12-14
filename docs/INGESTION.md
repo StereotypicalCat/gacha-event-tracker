@@ -767,13 +767,15 @@ section and the 2026-11-01 content-classification design.
 
 Fandom's Genshin `Event` table prints a date, and the same date can mean 03:59 server time, 14:59,
 17:59 or one instant worldwide. Each row's article states which, so the refresh keeps those articles
-and the build uses them. Genshin and Miliastra only: `genshin-fandom-events` is the one source wired
-up, and other games' articles are laid out differently. Reasoning and evidence are in
+and the build uses them. Two sources are wired up, listed in `ARTICLE_DIRS`
+(`src/ingest/articleStore.ts`): `genshin-fandom-events` (Genshin and Miliastra) and, since
+2026-12-14, `zzz-fandom-events`. Other wikis' articles are laid out differently. Reasoning and evidence are in
 `superpowers/specs/2026-11-07-exact-end-times-design.md` and `2026-11-01-genshin-event-audit.md`.
 
 **Fetch.** After the source loop, `runRefresh` lists the live rows from the stored table and calls
 `scripts/refresh-articles.ts`. It requests `action=parse&section=0`, about 8 KB, and stores the
-response under `snapshots/articles/genshin-fandom/`. An article is due when it was never read, when
+response under `snapshots/articles/<dir>/` (`genshin-fandom`, `zzz-fandom`), asked of the source's
+own wiki host; a row linking to another wiki is not read. An article is due when it was never read, when
 it stated no time and 6 hours have passed, or when it stated a time and 7 days have passed since a
 read that worked. The listing passes the stored ends to the parser: on a row's last day they are what
 keeps it listed, and an unlisted article is deleted.
@@ -790,7 +792,19 @@ skipped for its interval.
 
 **Parse.** `parseArticleEnd` reads only the `<td data-source="time_end">` cell, in two shapes:
 `December 15, 2026 14:59 (Server Time)` gives `regionEnds` at each server's clock, with `endsAt` the
-earliest; `December 16, 2026 05:59 GMT+8` gives one instant. Anything else is no usable time.
+earliest; `December 16, 2026 05:59 GMT+8` gives one instant. ZZZ prints the day first with the cell's
+own label inside it (`End 12 January, 2027 03:59 (Server Time)`), on the same three server offsets
+(its countdowns land on 03:59 local in Asia, Europe and America), and is read the same way. Anything
+else is no usable time.
+
+**Descriptions (2026-12-14).** Fandom's `Event` tables have no description column, so a row sourced
+only there had `summary: null`. The article's lead quotes the in-game text in a box —
+`div.description-content` on Genshin, `div.description` around an unclassed div on ZZZ — and
+`parseArticleSummary` reads it, joining inline tags and breaking only at `<br>`. The lead's own
+sentence ("X is an Event in Version 7.3") is never used: it says nothing. `applyArticleSummaries`
+runs after the ends, matches as they do, and fills only a `summary` that is still `null` after the
+merge, which itself now keeps the losing copy's summary when the winner has none (`absorb` in
+`merge.ts`). An article with no box contributes nothing.
 
 **Apply.** `applyArticleEnds` runs in `scripts/build-feed.ts` after `mergeEvents`, because the merge
 keeps the higher-confidence copy, often Game8's, and would discard an end set on the Fandom row. It
