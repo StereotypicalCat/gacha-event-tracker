@@ -51,6 +51,21 @@ export const KIND_LABEL: Record<Entry["kind"], string> = {
 
 export const ENTRIES: Entry[] = [
   {
+    id: "new-version-reloads-tabs",
+    date: "2026-12-14",
+    kind: "fix",
+    title: "New versions now load on their own",
+    body: "An open tab now reloads into a new version as soon as it arrives, instead of waiting for you to tap Reload. Your marks and progress are kept; only your place on the page and any half-typed form are lost.",
+    ref: "eb3afd3",
+  },
+  {
+    id: "silverpalace-daily-chores",
+    date: "2026-12-14",
+    kind: "games",
+    title: "Silver Palace's daily tick names the Daily Agenda, Vitality and Free Time",
+    ref: "c8a4d1b",
+  },
+  {
     id: "unknown-game-no-longer-blocks",
     date: "2026-12-14",
     kind: "fix",
