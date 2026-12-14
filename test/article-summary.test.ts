@@ -96,3 +96,9 @@ test("a link inside the description leaves no gap before punctuation", () => {
   });
   expect(parseArticleSummary(body)).toBe("Upon returning to Fontaine, you run into two old friends.");
 });
+
+test("an end printed in UTC+8 is the one instant GMT+8 is", async () => {
+  const body = await Bun.file("fixtures/zzz/articles/annihilation-simulacrum-2026-12-14.html").text();
+  // The article's countdowns read 22:00 UTC on 12 January in every region.
+  expect(parseArticleEnd(body)).toEqual({ day: "2027-01-13", endsAt: "2027-01-12T22:00:00.000Z", regionEnds: null });
+});

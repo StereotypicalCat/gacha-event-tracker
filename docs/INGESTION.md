@@ -794,7 +794,8 @@ skipped for its interval.
 `December 15, 2026 14:59 (Server Time)` gives `regionEnds` at each server's clock, with `endsAt` the
 earliest; `December 16, 2026 05:59 GMT+8` gives one instant. ZZZ prints the day first with the cell's
 own label inside it (`End 12 January, 2027 03:59 (Server Time)`), on the same three server offsets
-(its countdowns land on 03:59 local in Asia, Europe and America), and is read the same way. Anything
+(its countdowns land on 03:59 local in Asia, Europe and America), and is read the same way; it
+writes a fixed instant as `UTC+8`, read as `GMT+8` is. Anything
 else is no usable time.
 
 **Descriptions (2026-12-14).** Fandom's `Event` tables have no description column, so a row sourced

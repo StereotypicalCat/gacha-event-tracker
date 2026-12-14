@@ -27,9 +27,10 @@ const MONTHS = [
 const END_CELL = /<td\b[^>]*data-source="time_end"[^>]*>([\s\S]*?)<\/td>/i;
 // Genshin prints `December 15, 2026 14:59`; ZZZ prints `12 January, 2027 03:59`
 // with the cell's own "End" label inside it. Both games reset at 04:00 on the
-// same three server offsets, so one reading serves both.
+// same three server offsets, so one reading serves both. ZZZ also writes a fixed
+// instant as `UTC+8` where Genshin writes `GMT+8`.
 const PRINTED =
-  /^(?:End )?(?:([A-Z][a-z]+) (\d{1,2})|(\d{1,2}) ([A-Z][a-z]+)), (\d{4}) (\d{1,2}):(\d{2}) (\(Server Time\)|GMT\+8)$/;
+  /^(?:End )?(?:([A-Z][a-z]+) (\d{1,2})|(\d{1,2}) ([A-Z][a-z]+)), (\d{4}) (\d{1,2}):(\d{2}) (\(Server Time\)|GMT\+8|UTC\+8)$/;
 
 const HOUR_MS = 60 * 60 * 1000;
 
@@ -64,7 +65,8 @@ export function parseArticleEnd(body: string): StatedEnd | null {
   const printedDay = new Date(wall).toISOString().slice(0, 10);
   const at = (offsetHours: number) => new Date(wall - offsetHours * HOUR_MS).toISOString();
 
-  if (zone === "GMT+8") return { day: printedDay, endsAt: at(8), regionEnds: null };
+  // ZZZ writes the same fixed instant as `UTC+8` (Annihilation Simulacrum).
+  if (zone === "GMT+8" || zone === "UTC+8") return { day: printedDay, endsAt: at(8), regionEnds: null };
 
   const regionEnds = {
     asia: at(REGION_RESET_UTC_OFFSET.asia),
