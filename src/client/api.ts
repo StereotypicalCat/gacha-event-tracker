@@ -1,5 +1,5 @@
 import { CodesFeedSchema, type CodesFeed } from "../shared/codes.ts";
-import { EventFeed, SCHEMA_VERSION } from "../shared/feed.ts";
+import { EventFeed, SCHEMA_VERSION, dropUnknownGames } from "../shared/feed.ts";
 
 export type FeedState =
   | { status: "loading" }
@@ -44,7 +44,9 @@ export async function fetchFeed(
     );
   }
 
-  const parsed = EventFeed.safeParse(json);
+  // A game added after this bundle was built is left out, not fatal: the
+  // shell outlives the feed on an open tab (see dropUnknownGames).
+  const parsed = EventFeed.safeParse(dropUnknownGames(json));
   if (!parsed.success) {
     throw new Error("The feed did not match the expected shape.");
   }
@@ -72,7 +74,7 @@ export function refreshOutcome(before: EventFeed, after: EventFeed | Error): Ref
 export async function fetchCodesFeed(signal?: AbortSignal, options: {fresh?: boolean} = {}): Promise<CodesFeed> {
   const response = await fetch(new URL("data/codes.v1.json", document.baseURI), { signal: signal ?? null, ...(options.fresh ? {cache: "no-cache" as const} : {}) });
   if (!response.ok || (options.fresh && response.headers.get("x-served-from") === "sw-cache")) throw new Error("The codes feed is unavailable.");
-  const parsed = CodesFeedSchema.safeParse(await response.json());
+  const parsed = CodesFeedSchema.safeParse(dropUnknownGames(await response.json()));
   if (!parsed.success) throw new Error("The codes feed could not be read.");
   return parsed.data;
 }

@@ -73,6 +73,35 @@ export const EventFeed = z.object({
   sources: z.array(SourceHealth),
 });
 
+/**
+ * Drop the rows of games this bundle does not know, before validating a feed.
+ *
+ * A deploy that adds a game reaches open tabs as a new feed long before it
+ * reaches them as a new bundle — the service worker installs the shell and
+ * waits — so an older bundle is routinely handed a feed naming a game its
+ * GameId enum lacks. Refusing the whole feed for that blanked the app for
+ * every game the reader does follow (2026-12-14, Where Winds Meet). A game the
+ * bundle cannot draw is one it never offered the reader, so its rows are
+ * removed; any other schema failure still refuses the feed. Works on the event
+ * feed (`events`, `sources`) and the codes feed (`codes`, `sources`) alike.
+ */
+export function dropUnknownGames(json: unknown): unknown {
+  if (typeof json !== "object" || json === null || Array.isArray(json)) return json;
+  const known = new Set<string>(GameId.options);
+  const keep = (rows: unknown): unknown =>
+    Array.isArray(rows)
+      ? rows.filter((row: unknown) => {
+          const game = (row as { game?: unknown } | null)?.game;
+          return typeof game !== "string" || known.has(game);
+        })
+      : rows;
+  const out: Record<string, unknown> = { ...(json as Record<string, unknown>) };
+  for (const key of ["events", "sources", "codes"]) {
+    if (key in out) out[key] = keep(out[key]);
+  }
+  return out;
+}
+
 export type SourceHealth = z.infer<typeof SourceHealth>;
 export type EventFeed = z.infer<typeof EventFeed>;
 
