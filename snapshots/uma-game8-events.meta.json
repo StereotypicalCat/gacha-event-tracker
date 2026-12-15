@@ -1,12 +1,12 @@
 {
   "sourceId": "uma-game8-events",
   "url": "https://game8.co/games/Umamusume-Pretty-Derby/archives/536311",
-  "contentHash": "3d8448058ff290018bcf63fd53ec4ed19f9fe7244eaa76de62ce9ea9350888a7",
-  "bytes": 510460,
-  "etag": "W/\"3d8448058ff290018bcf63fd53ec4ed1\"",
+  "contentHash": "5c39db5d2096e0ddcb4ca4b61f80f1bfcf237b2d6153e4bcd20cd92c62f37809",
+  "bytes": 335822,
+  "etag": "W/\"5c39db5d2096e0ddcb4ca4b61f80f1bf\"",
   "lastModified": null,
-  "contentChangedAt": "2026-12-14T14:49:55.149Z",
-  "lastConfirmedAt": "2026-12-14T15:20:43.281Z",
-  "eventCount": 8,
+  "contentChangedAt": "2026-12-15T05:27:50.317Z",
+  "lastConfirmedAt": "2026-12-15T05:27:50.317Z",
+  "eventCount": 10,
   "charset": "utf-8"
 }
