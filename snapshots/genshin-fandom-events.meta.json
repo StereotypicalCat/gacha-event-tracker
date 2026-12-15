@@ -1,12 +1,12 @@
 {
   "sourceId": "genshin-fandom-events",
   "url": "https://genshin-impact.fandom.com/api.php?action=parse&page=Event&prop=text&formatversion=2&format=json",
-  "contentHash": "f2cf50e8af49205f2de7780cff9014966625a0c639703ca503f569d58b5e3fc9",
-  "bytes": 64730,
+  "contentHash": "efbab8cb0318ad6676c5c8b01029e78881238ce2c0e9e993f914d3b63b43d0b0",
+  "bytes": 63022,
   "etag": null,
   "lastModified": null,
-  "contentChangedAt": "2026-12-15T05:27:34.155Z",
-  "lastConfirmedAt": "2026-12-15T05:27:34.155Z",
-  "eventCount": 18,
+  "contentChangedAt": "2026-12-15T17:27:32.030Z",
+  "lastConfirmedAt": "2026-12-15T17:27:32.030Z",
+  "eventCount": 13,
   "charset": "utf-8"
 }
