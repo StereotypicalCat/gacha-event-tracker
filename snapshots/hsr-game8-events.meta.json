@@ -1,12 +1,12 @@
 {
   "sourceId": "hsr-game8-events",
   "url": "https://game8.co/games/Honkai-Star-Rail/archives/408749",
-  "contentHash": "b6bab8164b63ce8348e0146901fddf34e5556456d73ba744a7a1a3f20307869a",
-  "bytes": 278124,
-  "etag": "W/\"b6bab8164b63ce8348e0146901fddf34\"",
+  "contentHash": "98d33d7a32edc127aa8532d3617745bef12ee4ca6dad196f18748013ee89c9a8",
+  "bytes": 278363,
+  "etag": "W/\"98d33d7a32edc127aa8532d3617745be\"",
   "lastModified": null,
-  "contentChangedAt": "2026-12-16T05:27:16.036Z",
-  "lastConfirmedAt": "2026-12-16T05:27:16.036Z",
+  "contentChangedAt": "2026-12-16T17:27:15.738Z",
+  "lastConfirmedAt": "2026-12-16T17:27:15.738Z",
   "eventCount": 9,
   "charset": "utf-8"
 }
