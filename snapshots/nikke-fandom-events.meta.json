@@ -1,12 +1,12 @@
 {
   "sourceId": "nikke-fandom-events",
   "url": "https://nikke-goddess-of-victory-international.fandom.com/api.php?action=parse&page=Event&prop=text&formatversion=2&format=json",
-  "contentHash": "667ea4427ac0de863a4d89ed642c6bfa5a0b73a9decdc8ecba47efde82498339",
+  "contentHash": "2d8fe3ad0821d78b47aba195a7b4267f89aaaa4c875d383dd6f04b77e91a1438",
   "bytes": 403805,
   "etag": null,
   "lastModified": null,
-  "contentChangedAt": "2026-12-14T14:52:01.577Z",
-  "lastConfirmedAt": "2026-12-15T17:27:46.722Z",
+  "contentChangedAt": "2026-12-16T05:27:42.510Z",
+  "lastConfirmedAt": "2026-12-16T05:27:42.510Z",
   "eventCount": 4,
   "charset": "utf-8"
 }
