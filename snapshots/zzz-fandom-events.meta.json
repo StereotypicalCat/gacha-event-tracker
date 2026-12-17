@@ -1,12 +1,12 @@
 {
   "sourceId": "zzz-fandom-events",
   "url": "https://zenless-zone-zero.fandom.com/api.php?action=parse&page=Event&prop=text&formatversion=2&format=json",
-  "contentHash": "c10ca72f12d17803df2445d84e9c293c717bb7377133aaee1fee28404655c9ae",
+  "contentHash": "0efe014102c9c77f849df54857331eeca97233b90db2447553c5b1fc11edc322",
   "bytes": 35017,
   "etag": null,
   "lastModified": null,
-  "contentChangedAt": "2026-12-16T17:27:30.327Z",
-  "lastConfirmedAt": "2026-12-16T17:27:30.327Z",
+  "contentChangedAt": "2026-12-17T05:27:22.754Z",
+  "lastConfirmedAt": "2026-12-17T05:27:22.754Z",
   "eventCount": 5,
   "charset": "utf-8"
 }
