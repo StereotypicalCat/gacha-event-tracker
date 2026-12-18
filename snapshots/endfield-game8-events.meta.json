@@ -1,12 +1,12 @@
 {
   "sourceId": "endfield-game8-events",
   "url": "https://game8.co/games/Arknights-Endfield/archives/535443",
-  "contentHash": "11b7b28c719705fa8977a7dc9c1f4a5bd957fb1ea98080c6e7ac3892a01e38bf",
-  "bytes": 388580,
-  "etag": "W/\"11b7b28c719705fa8977a7dc9c1f4a5b\"",
+  "contentHash": "352e63da10f3c74a6b4c73ba4da377e59756711a7fdee73775292433e279922d",
+  "bytes": 388483,
+  "etag": "W/\"352e63da10f3c74a6b4c73ba4da377e5\"",
   "lastModified": null,
-  "contentChangedAt": "2026-12-18T05:27:31.418Z",
-  "lastConfirmedAt": "2026-12-18T05:27:31.418Z",
+  "contentChangedAt": "2026-12-18T17:27:26.336Z",
+  "lastConfirmedAt": "2026-12-18T17:27:26.336Z",
   "eventCount": 9,
   "charset": "utf-8"
 }
