@@ -1,12 +1,12 @@
 {
   "sourceId": "wwm-game8-events",
   "url": "https://game8.co/games/Where-Winds-Meet/archives/568663",
-  "contentHash": "0881ae9db39aed498e01611bd5a2c15844788f5405fc70f02fd7ac9616bbe387",
-  "bytes": 580958,
-  "etag": "W/\"0881ae9db39aed498e01611bd5a2c158\"",
+  "contentHash": "b02fb6c368dcbfbf09a4be98ba6fce433e907d0877b87fae704a20028c806ffb",
+  "bytes": 580482,
+  "etag": "W/\"b02fb6c368dcbfbf09a4be98ba6fce43\"",
   "lastModified": null,
-  "contentChangedAt": "2026-12-20T05:27:59.292Z",
-  "lastConfirmedAt": "2026-12-20T05:27:59.292Z",
+  "contentChangedAt": "2026-12-20T17:27:54.237Z",
+  "lastConfirmedAt": "2026-12-20T17:27:54.237Z",
   "eventCount": 17,
   "charset": "utf-8"
 }
