@@ -1,12 +1,12 @@
 {
   "sourceId": "wuwa-game8-events",
   "url": "https://game8.co/games/Wuthering-Waves/archives/453473",
-  "contentHash": "2e185b5c09cd635f30464735b0051b1acd882332f57280952a3713af76fc9dfb",
-  "bytes": 575287,
-  "etag": "W/\"2e185b5c09cd635f30464735b0051b1a\"",
+  "contentHash": "43db792850a30a3e52cd04f81ae9d8e73c4f486550ca8e44b9a428b450d847d3",
+  "bytes": 575745,
+  "etag": "W/\"43db792850a30a3e52cd04f81ae9d8e7\"",
   "lastModified": null,
-  "contentChangedAt": "2026-12-21T17:27:10.780Z",
-  "lastConfirmedAt": "2026-12-21T17:27:10.780Z",
+  "contentChangedAt": "2026-12-22T05:27:16.797Z",
+  "lastConfirmedAt": "2026-12-22T05:27:16.797Z",
   "eventCount": 25,
   "charset": "utf-8"
 }

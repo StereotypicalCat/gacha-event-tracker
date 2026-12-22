@@ -1,12 +1,12 @@
 {
   "sourceId": "zzz-game8-events",
   "url": "https://game8.co/games/Zenless-Zone-Zero/archives/457176",
-  "contentHash": "be9612ae4d800b7d329a079acbb9201e35c90c5bfbad42cfffde6b75c7516792",
-  "bytes": 314575,
-  "etag": "W/\"be9612ae4d800b7d329a079acbb9201e\"",
+  "contentHash": "ac36c9cf8ce28fa8bfc8f86ab7393ffb21c183071218db9214dfe60766a08eb2",
+  "bytes": 314380,
+  "etag": "W/\"ac36c9cf8ce28fa8bfc8f86ab7393ffb\"",
   "lastModified": null,
-  "contentChangedAt": "2026-12-21T17:27:13.346Z",
-  "lastConfirmedAt": "2026-12-21T17:27:13.346Z",
+  "contentChangedAt": "2026-12-22T05:27:19.553Z",
+  "lastConfirmedAt": "2026-12-22T05:27:19.553Z",
   "eventCount": 12,
   "charset": "utf-8"
 }

@@ -1,12 +1,12 @@
 {
   "sourceId": "endfield-wikigg-events",
   "url": "https://endfield.wiki.gg/wiki/Event",
-  "contentHash": "d8cb18b8c69873ecc04a3b13053d4fe53dbc182d8cf847d04d311348adfdd1d1",
-  "bytes": 194865,
+  "contentHash": "c9f1d86b9fa7650660368c99776f499635435fede2e68838c5874dd245b64673",
+  "bytes": 195069,
   "etag": null,
-  "lastModified": "Tue, 15 Dec 2026 11:18:14 GMT",
-  "contentChangedAt": "2026-12-15T17:27:26.692Z",
-  "lastConfirmedAt": "2026-12-21T17:27:18.829Z",
+  "lastModified": "Mon, 21 Dec 2026 20:53:58 GMT",
+  "contentChangedAt": "2026-12-22T05:27:24.471Z",
+  "lastConfirmedAt": "2026-12-22T05:27:24.471Z",
   "eventCount": 10,
   "charset": "utf-8"
 }
