@@ -1,12 +1,12 @@
 {
   "sourceId": "zzz-fandom-city-fund",
   "url": "https://zenless-zone-zero.fandom.com/api.php?action=parse&page=New_Eridu_City_Fund&prop=text&formatversion=2&format=json",
-  "contentHash": "50fa0fa82f0379eec6da4c497d76d9bf459adf8d12e09b59f9e58040e86f6e1b",
+  "contentHash": "f2613032a3faadc2b9e396c4f98f7dd98bf19fbaf9f1a844c2fe06d84cbfe862",
   "bytes": 88219,
   "etag": null,
   "lastModified": null,
-  "contentChangedAt": "2026-12-22T05:27:30.733Z",
-  "lastConfirmedAt": "2026-12-22T05:27:30.733Z",
+  "contentChangedAt": "2026-12-22T17:27:28.393Z",
+  "lastConfirmedAt": "2026-12-22T17:27:28.393Z",
   "eventCount": 1,
   "charset": "utf-8"
 }
