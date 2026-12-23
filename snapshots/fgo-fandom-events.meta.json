@@ -1,12 +1,12 @@
 {
   "sourceId": "fgo-fandom-events",
   "url": "https://fategrandorder.fandom.com/api.php?action=parse&page=Event_List_(US)&prop=text&formatversion=2&format=json",
-  "contentHash": "8c45a1875226986277dbd28f877df819e0f40bd076a6114380a02a7563d18fb4",
-  "bytes": 678072,
+  "contentHash": "37b5d99afa6269d213a3df93c32339e48d638ad37f8cec9340891869d91c3f85",
+  "bytes": 678744,
   "etag": null,
   "lastModified": null,
-  "contentChangedAt": "2026-12-22T17:27:32.703Z",
-  "lastConfirmedAt": "2026-12-22T17:27:32.703Z",
+  "contentChangedAt": "2026-12-23T05:27:37.129Z",
+  "lastConfirmedAt": "2026-12-23T05:27:37.129Z",
   "eventCount": 4,
   "charset": "utf-8"
 }
