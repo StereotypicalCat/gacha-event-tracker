@@ -1,12 +1,12 @@
 {
   "sourceId": "arknights-akwiki-events",
   "url": "https://arknights.wiki.gg/wiki/Event",
-  "contentHash": "9fa5ab4d828c30c94e5c48790d55ad47582e8471481297647dcd6425d3276515",
-  "bytes": 96894,
+  "contentHash": "106e60d8f9ca2e18a148dfa3f5998990cbecd185d6d42e9d1de24d80291bd122",
+  "bytes": 98186,
   "etag": null,
-  "lastModified": "Thu, 17 Dec 2026 17:36:14 GMT",
-  "contentChangedAt": "2026-12-18T05:27:34.303Z",
-  "lastConfirmedAt": "2026-12-23T05:27:26.379Z",
-  "eventCount": 6,
+  "lastModified": "Wed, 23 Dec 2026 12:41:39 GMT",
+  "contentChangedAt": "2026-12-23T17:27:25.727Z",
+  "lastConfirmedAt": "2026-12-23T17:27:25.727Z",
+  "eventCount": 7,
   "charset": "utf-8"
 }
