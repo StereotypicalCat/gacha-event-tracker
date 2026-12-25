@@ -1,12 +1,12 @@
 {
   "sourceId": "zzz-game8-banners",
   "url": "https://game8.co/games/Zenless-Zone-Zero/archives/435687",
-  "contentHash": "f950ccd6bb9d143e51cf5f2124afbd904a51c0089ad9ab685c653260c13a689f",
-  "bytes": 384603,
-  "etag": "W/\"f950ccd6bb9d143e51cf5f2124afbd90\"",
+  "contentHash": "88d388ca5c48b4cf0ebb764c60f3bd2110d6aa21146d53f499f2a1d7b53f5dd3",
+  "bytes": 384550,
+  "etag": "W/\"88d388ca5c48b4cf0ebb764c60f3bd21\"",
   "lastModified": null,
-  "contentChangedAt": "2026-12-24T17:28:04.069Z",
-  "lastConfirmedAt": "2026-12-24T17:28:04.069Z",
+  "contentChangedAt": "2026-12-25T05:27:48.545Z",
+  "lastConfirmedAt": "2026-12-25T05:27:48.545Z",
   "eventCount": 4,
   "charset": "utf-8"
 }
