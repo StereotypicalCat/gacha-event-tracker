@@ -1,12 +1,12 @@
 {
   "sourceId": "hi3-arustats-events",
   "url": "https://www.arustats.com/en-us/hi3/timeline",
-  "contentHash": "b05820ea991b8a5a3cbae870303060f044da84ae7ea3e64e0efd3da871e787c2",
+  "contentHash": "0d4e727d58688d5d5c43ef989d27b8aefffb3f93d7aa15ad04a53854c290f3ea",
   "bytes": 47312,
   "etag": null,
   "lastModified": null,
-  "contentChangedAt": "2026-12-28T05:28:38.584Z",
-  "lastConfirmedAt": "2026-12-28T17:28:41.444Z",
+  "contentChangedAt": "2026-12-29T05:28:33.962Z",
+  "lastConfirmedAt": "2026-12-29T05:28:33.962Z",
   "eventCount": 13,
   "charset": "utf-8"
 }
