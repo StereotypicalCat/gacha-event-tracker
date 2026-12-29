@@ -1,12 +1,12 @@
 {
   "sourceId": "hsr-fandom-nameless-honor",
   "url": "https://honkai-star-rail.fandom.com/api.php?action=parse&page=Nameless_Honor&prop=text&formatversion=2&format=json",
-  "contentHash": "35c3f533ed5b8dfcc35813ad7a4b2de486c4377c0e249c0a0fcd123afd932761",
+  "contentHash": "4b4d80cacd1df1679734ab796a5f26a5e96e0608f58940167dd279923ace3b8b",
   "bytes": 123374,
   "etag": null,
   "lastModified": null,
-  "contentChangedAt": "2026-12-29T05:28:15.255Z",
-  "lastConfirmedAt": "2026-12-29T05:28:15.255Z",
+  "contentChangedAt": "2026-12-29T17:28:15.705Z",
+  "lastConfirmedAt": "2026-12-29T17:28:15.705Z",
   "eventCount": 1,
   "charset": "utf-8"
 }
