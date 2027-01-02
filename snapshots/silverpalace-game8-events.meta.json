@@ -1,12 +1,12 @@
 {
   "sourceId": "silverpalace-game8-events",
   "url": "https://game8.co/games/Silver-Palace/archives/649867",
-  "contentHash": "fa1756258f91c093a2d74cdf4962b091ad77a20ddf32b46b137aef72829b1d0d",
-  "bytes": 355254,
-  "etag": "W/\"fa1756258f91c093a2d74cdf4962b091\"",
+  "contentHash": "d8211f96a5e55bd3f36da0a71611582d2bb9828cfeb322a1edd3f1b88ae22c09",
+  "bytes": 355305,
+  "etag": "W/\"d8211f96a5e55bd3f36da0a71611582d\"",
   "lastModified": null,
-  "contentChangedAt": "2027-01-01T17:28:34.619Z",
-  "lastConfirmedAt": "2027-01-01T17:28:34.619Z",
+  "contentChangedAt": "2027-01-02T05:27:46.235Z",
+  "lastConfirmedAt": "2027-01-02T05:27:46.235Z",
   "eventCount": 12,
   "charset": "utf-8"
 }
