@@ -1,12 +1,12 @@
 {
   "sourceId": "r1999-fandom-events",
   "url": "https://reverse1999.fandom.com/api.php?action=parse&page=Events&prop=text&formatversion=2&format=json",
-  "contentHash": "6827e0768eb164703cc4f6dc465dde6eada378e8754ba142ff33e5b92c2fff90",
+  "contentHash": "4903f7dc58f996b8f87bd68ea4189b07210d1f024311c415e5a4e175d66711ab",
   "bytes": 160636,
   "etag": null,
   "lastModified": null,
-  "contentChangedAt": "2026-12-27T17:28:28.570Z",
-  "lastConfirmedAt": "2027-01-02T05:27:28.242Z",
+  "contentChangedAt": "2027-01-02T17:27:29.677Z",
+  "lastConfirmedAt": "2027-01-02T17:27:29.677Z",
   "eventCount": 6,
   "charset": "utf-8"
 }
