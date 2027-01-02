@@ -1192,6 +1192,22 @@ describe("the workflows that drive the refresh", () => {
     expect(githubCi).toContain("pages:");
   });
 
+  test("GitHub ci.yml uploads the Pages artifact in an earlier job than it deploys", async () => {
+    // GitHub lists a just-finalized artifact only after a delay, and
+    // deploy-pages looks once. Side by side in one job it kept losing that
+    // race in November and December 2026 ("No artifacts named github-pages").
+    const githubCi = await Bun.file(
+      new URL("../.github/workflows/ci.yml", import.meta.url),
+    ).text();
+    const pagesAt = githubCi.indexOf("\n  pages:\n    name:");
+    expect(pagesAt).toBeGreaterThan(0);
+    const buildJob = githubCi.slice(githubCi.indexOf("\n  build:\n"), pagesAt);
+    const pagesJob = githubCi.slice(pagesAt);
+    expect(buildJob).toContain("uses: actions/upload-pages-artifact@");
+    expect(pagesJob).not.toContain("uses: actions/upload-pages-artifact@");
+    expect(pagesJob).toContain("uses: actions/deploy-pages@");
+  });
+
   test("no test reads a live snapshot", async () => {
     // The refresh rewrites snapshots/ twice a day, so a test that reads one
     // goes red when a wiki edits its page, not when the code breaks. Pin a copy

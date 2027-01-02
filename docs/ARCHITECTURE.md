@@ -248,7 +248,9 @@ workflow files by path. The divergences found so far, each one paid for once:
   them. `refresh.yml` dispatches `ci.yml` anyway, and the per-ref concurrency group absorbs the
   duplicate.
 - **No Pages.** Gitea's deploy artefact is the container image, built without `BASE_PATH`; Pages is
-  the GitHub mirror's job alone.
+  the GitHub mirror's job alone. There, the Pages artifact is uploaded in the `build` job and deployed
+  in the next one: GitHub lists a new artifact late, and uploading beside `deploy-pages` failed
+  intermittently (`actions/deploy-pages#451`). Recover a failed deploy with "Re-run failed jobs".
 - **Gitea push-mirrors to GitHub** — see `AGENTS.md` § Conventions on pushing.
 
 ### Hosting under a subpath
