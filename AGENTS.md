@@ -1234,7 +1234,9 @@ worker takes over as soon as it installs and the open page offers a reload (PRD 
   how a source silently changing shape gets caught.
 - Keep old fixtures when a source changes shape — the old one is the regression test proving the
   parser still handles the previous format. Fixtures are pinned and permanent; `snapshots/` is the
-  current page and gets overwritten. Do not conflate them.
+  current page and gets overwritten. Do not conflate them. **A test never reads `snapshots/`**: one
+  did, and every build went red on 2026-12-31 when wiki.gg dropped an event that had ended.
+  `test/refresh.test.ts` now refuses it.
 - **Colour is a token, and every token has two answers.** The app ships dark and offers light
   (PRD F15), and the whole difference is a set of custom properties re-struck under
   `:root[data-theme="light"]` in `styles.css`. So a component names `ink`, `hairline` or `soon` and

@@ -86,6 +86,8 @@ const CASES: Array<{ adapter: Adapter; fixture: string; now?: string }> = [
   { adapter: adapter("zzz-game8-banners"), fixture: "fixtures/zzz/game8-banners-2026-12-14", now: "2026-12-14T00:00:00.000Z" },
   // Endfield's upgraded 2x2 dated image grid and CZN's per-character Duration rows.
   { adapter: adapter("endfield-game8-events"), fixture: "fixtures/endfield/game8-events-2026-12-14", now: "2026-12-14T00:00:00.000Z" },
+  // wiki.gg the same day: the page the Game8 grid above is merged against.
+  { adapter: adapter("endfield-wikigg-events"), fixture: "fixtures/endfield/wikigg-events-2026-12-14", now: "2026-12-14T00:00:00.000Z" },
   { adapter: adapter("czn-game8-events"), fixture: "fixtures/czn/game8-events-2026-12-14", now: "2026-12-14T00:00:00.000Z" },
 ];
 
@@ -2273,7 +2275,7 @@ describe("Game8 additional sub-shapes (Aptitude Showcase, per-character Duration
       ],
       [
         "endfield-wikigg-events",
-        await Bun.file("snapshots/endfield-wikigg-events.html").text(),
+        await Bun.file("fixtures/endfield/wikigg-events-2026-12-14.html").text(),
       ],
     ]);
     const merged = parseGame("endfield", docs, "2026-12-14T12:00:00.000Z");

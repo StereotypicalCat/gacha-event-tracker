@@ -1192,6 +1192,21 @@ describe("the workflows that drive the refresh", () => {
     expect(githubCi).toContain("pages:");
   });
 
+  test("no test reads a live snapshot", async () => {
+    // The refresh rewrites snapshots/ twice a day, so a test that reads one
+    // goes red when a wiki edits its page, not when the code breaks. Pin a copy
+    // under fixtures/ instead.
+    const root = new URL("..", import.meta.url).pathname;
+    const readers: string[] = [];
+    for await (const path of new Bun.Glob("test/**/*.{ts,tsx}").scan(root)) {
+      const source = await Bun.file(`${root}/${path}`).text();
+      if (/(?:Bun\.file|readFile(?:Sync)?|new URL)\(\s*["'`](?:\.{1,2}\/)*snapshots\//.test(source)) {
+        readers.push(path);
+      }
+    }
+    expect(readers).toEqual([]);
+  });
+
   test("GitHub only builds and serves and has no refresh workflow", async () => {
     const githubRefresh = Bun.file(
       new URL("../.github/workflows/refresh.yml", import.meta.url),
